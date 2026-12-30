@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "公益任务",
+  "navigationBarBackgroundColor": "#4CAF50",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "loading-state": "../../../components/loading-state/loading-state",
+    "empty-state": "../../../components/empty-state/empty-state"
+  }
+}

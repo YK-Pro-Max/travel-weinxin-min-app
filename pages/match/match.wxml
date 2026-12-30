@@ -1,0 +1,481 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="header">
+    <view class="header-title">找旅行搭子</view>
+    <view class="header-icon" bindtap="onFilter">
+      <text class="filter-icon">🔍</text>
+      <view class="header-icon-badge" wx:if="{{activeFiltersCount > 0}}">{{activeFiltersCount}}</view>
+    </view>
+  </view>
+  
+  <!-- MBTI测试入口 -->
+  <view class="mbti-section">
+    <!-- 未测试状态 -->
+    <view class="mbti-card" wx:if="{{!hasMBTI}}">
+      <view class="mbti-deco mbti-deco-1"></view>
+      <view class="mbti-deco mbti-deco-2"></view>
+      <view class="mbti-deco-circle s1"></view>
+      <view class="mbti-deco-circle s2"></view>
+      <view class="mbti-deco-circle s3"></view>
+      <view class="mbti-content">
+        <view class="mbti-badge">
+          <text class="badge-icon">🎭</text>
+          <text class="badge-text">性格测试</text>
+        </view>
+        <view class="mbti-title">发现你的旅行风格</view>
+        <view class="mbti-desc">通过MBTI测试，找到最契合的旅行搭子</view>
+        <view class="mbti-tags">
+          <view class="mbti-tag">✈️ 探险型</view>
+          <view class="mbti-tag">🏖️ 休闲型</view>
+          <view class="mbti-tag">🏛️ 文化型</view>
+          <view class="mbti-tag">🎨 创意型</view>
+        </view>
+        <view class="mbti-footer">
+          <button class="mbti-btn" bindtap="onMBTITest">
+            <text class="btn-icon">✨</text>
+            <text class="btn-text">开始测试</text>
+          </button>
+          <view class="mbti-link" bindtap="onMBTITest">
+            <text>3分钟完成</text>
+            <text class="mbti-link-icon">→</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已测试状态 -->
+    <view class="mbti-card mbti-done-card {{mbtiCardCollapsed ? 'mbti-card-collapsed' : ''}}" wx:else>
+      <view class="mbti-deco mbti-deco-1"></view>
+      <view class="mbti-deco mbti-deco-2"></view>
+      <view class="mbti-deco-circle s1"></view>
+      <view class="mbti-deco-circle s2"></view>
+      <view class="mbti-content">
+        <!-- 折叠态头部：徽章 + MBTI类型 + 展开箭头 -->
+        <view class="mbti-card-header">
+          <view class="mbti-badge">
+            <text class="badge-icon">✅</text>
+            <text class="badge-text">已完成测试</text>
+          </view>
+          <view class="mbti-user-mbti">
+            <text class="mbti-user-mbti-icon">🎯</text>
+            <text class="mbti-user-mbti-text">你的类型：{{userMBTI}}</text>
+          </view>
+          <view class="mbti-collapse-toggle" bindtap="toggleMBTICard">
+            <text class="collapse-icon {{mbtiCardCollapsed ? '' : 'collapse-icon-open'}}">▾</text>
+          </view>
+        </view>
+
+        <!-- 展开态内容 -->
+        <view class="mbti-card-body" wx:if="{{!mbtiCardCollapsed}}">
+          <view class="mbti-title">发现同类型旅行搭子</view>
+          <view class="mbti-desc">系统已根据你的MBTI类型筛选出最契合的伙伴</view>
+          <view class="mbti-footer">
+            <button class="mbti-btn" bindtap="onMBTITest">
+              <text class="btn-icon">🔄</text>
+              <text class="btn-text">重新测试</text>
+            </button>
+            <view class="mbti-link" bindtap="onViewTestResults">
+              <text>查看历史</text>
+              <text class="mbti-link-icon">→</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 同异校组队入口 -->
+  <view class="uni-team-section">
+    <view class="uni-team-card" bindtap="onUniTeam">
+      <view class="uni-team-content">
+        <view class="uni-team-icon">🏫</view>
+        <view class="uni-team-text">
+          <view class="uni-team-title">同校组队</view>
+          <view class="uni-team-desc">寻找校友一起旅行</view>
+        </view>
+        <view class="arrow-icon">→</view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 系统推荐匹配列表 -->
+  <view class="match-feed">
+    <view class="section-header">
+      <text class="section-title">为你推荐</text>
+      <view class="sort-pill" bindtap="onSort">
+        <text class="sort-pill-icon">📊</text>
+        <text class="sort-pill-text">{{currentSortLabel}}</text>
+        <text class="sort-pill-arrow">▾</text>
+      </view>
+    </view>
+    
+    <!-- 已激活筛选标签 -->
+    <view class="active-filters" wx:if="{{activeFiltersCount > 0}}">
+      <view class="active-filter-tag" wx:if="{{filters.activityType !== 'any'}}" bindtap="onFilterSelect" data-key="activityType" data-value="any">
+        <text>{{filters.activityType}}</text>
+        <text class="remove-icon">✕</text>
+      </view>
+      <view class="active-filter-tag" wx:if="{{filters.time !== 'any'}}" bindtap="onFilterSelect" data-key="time" data-value="any">
+        <text>{{filters.time === 'custom' ? '自定义时间' : filters.time}}</text>
+        <text class="remove-icon">✕</text>
+      </view>
+      <view class="active-filter-tag" wx:if="{{filters.people !== 'any'}}" bindtap="onFilterSelect" data-key="people" data-value="any">
+        <text>{{filters.people}}人</text>
+        <text class="remove-icon">✕</text>
+      </view>
+      <view class="active-filter-tag" wx:if="{{filters.distance !== 'any'}}" bindtap="onFilterSelect" data-key="distance" data-value="any">
+        <text>{{filters.distance}}km以内</text>
+        <text class="remove-icon">✕</text>
+      </view>
+      <view class="active-filter-tag" wx:if="{{filters.gender !== 'any'}}" bindtap="onFilterSelect" data-key="gender" data-value="any">
+        <text>{{filters.gender === 'male' ? '男生' : '女生'}}</text>
+        <text class="remove-icon">✕</text>
+      </view>
+      <view class="clear-all-filters" bindtap="resetFilters">
+        <text>清除全部</text>
+      </view>
+    </view>
+    
+    <!-- 瀑布流推荐列表：双列自适应高度 -->
+    <view class="waterfall-container">
+      <!-- 左列 -->
+      <view class="waterfall-column left-column">
+        <block wx:for="{{leftList}}" wx:key="id">
+          <view class="match-card waterfall-card" 
+                style="animation-delay:{{index * 60}}ms"
+                bindtap="onMatchCardClick" 
+                data-match="{{item}}">
+            <!-- 用户信息头部 -->
+            <view class="match-header">
+              <image class="match-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}"></image>
+              <view class="match-basic-info">
+                <view class="match-name-row">
+                  <text class="match-name">{{item.name}}</text>
+                  <text class="match-user-team-badge" wx:if="{{item.isUserTeam}}">我发起的</text>
+                </view>
+                <view class="match-tags-inline">
+                  <text class="match-mbti-tag">{{item.mbti}}</text>
+                  <text class="match-gender-tag">{{item.genderLabel || '不限'}}</text>
+                </view>
+              </view>
+            </view>
+            
+            <view class="match-route">
+              <view class="match-route-point">
+                <text class="match-route-label">出发地</text>
+                <text class="match-route-city">{{item.originText}}</text>
+              </view>
+              <text class="match-route-arrow">→</text>
+              <view class="match-route-point match-route-point-dest">
+                <text class="match-route-label">目的地</text>
+                <text class="match-route-city match-route-city-dest">{{item.destinationText}}</text>
+              </view>
+            </view>
+            
+            <view class="match-meta">
+              <text class="match-time">{{item.time}}</text>
+            </view>
+            
+            <!-- 个人简介 -->
+            <view class="match-description" wx:if="{{item.description}}">
+              <text class="description-text">{{item.description}}</text>
+            </view>
+            
+            <!-- 兴趣标签 -->
+            <view class="match-tags">
+              <block wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">
+                <view class="match-tag">{{tag}}</view>
+              </block>
+            </view>
+            
+            <!-- 底部信息和操作 -->
+            <view class="match-footer">
+              <view class="match-stats">
+                <view class="match-score">
+                  <text class="score-icon">💖</text>
+                  <text class="score-text">{{item.matchScore}}%</text>
+                </view>
+                <view class="team-status" wx:if="{{item.isTeam}}">
+                  <text class="team-icon">👥</text>
+                  <text class="team-text">{{item.teamSize}}人</text>
+                </view>
+              </view>
+              <view class="match-meta-extra">
+                <view class="distance-info" wx:if="{{item.distance}}">
+                  <text class="distance-icon">📍</text>
+                  <text class="distance-text">{{item.distance}}km</text>
+                </view>
+                <view class="popularity-info" wx:if="{{item.views}}">
+                  <text class="popularity-icon">👁</text>
+                  <text class="popularity-text">{{item.views}}</text>
+                </view>
+              </view>
+              
+              <view class="match-actions">
+                <button class="action-btn primary-btn" wx:if="{{item.isTeam}}" catchtap="onJoinTeam" data-id="{{item.id}}">
+                  <text class="btn-text">加入组队</text>
+                </button>
+                <button class="action-btn secondary-btn" wx:else catchtap="onStartMatch" data-id="{{item.id}}">
+                  <text class="btn-text">发起组队</text>
+                </button>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+      
+      <!-- 右列 -->
+      <view class="waterfall-column right-column">
+        <block wx:for="{{rightList}}" wx:key="id">
+          <view class="match-card waterfall-card" 
+                style="animation-delay:{{index * 60}}ms"
+                bindtap="onMatchCardClick" 
+                data-match="{{item}}">
+            <!-- 用户信息头部 -->
+            <view class="match-header">
+              <image class="match-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}"></image>
+              <view class="match-basic-info">
+                <view class="match-name-row">
+                  <text class="match-name">{{item.name}}</text>
+                  <text class="match-user-team-badge" wx:if="{{item.isUserTeam}}">我发起的</text>
+                </view>
+                <view class="match-tags-inline">
+                  <text class="match-mbti-tag">{{item.mbti}}</text>
+                  <text class="match-gender-tag">{{item.genderLabel || '不限'}}</text>
+                </view>
+              </view>
+            </view>
+            
+            <view class="match-route">
+              <view class="match-route-point">
+                <text class="match-route-label">出发地</text>
+                <text class="match-route-city">{{item.originText}}</text>
+              </view>
+              <text class="match-route-arrow">→</text>
+              <view class="match-route-point match-route-point-dest">
+                <text class="match-route-label">目的地</text>
+                <text class="match-route-city match-route-city-dest">{{item.destinationText}}</text>
+              </view>
+            </view>
+            
+            <view class="match-meta">
+              <text class="match-time">{{item.time}}</text>
+            </view>
+            
+            <!-- 个人简介 -->
+            <view class="match-description" wx:if="{{item.description}}">
+              <text class="description-text">{{item.description}}</text>
+            </view>
+            
+            <!-- 兴趣标签 -->
+            <view class="match-tags">
+              <block wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">
+                <view class="match-tag">{{tag}}</view>
+              </block>
+            </view>
+            
+            <!-- 底部信息和操作 -->
+            <view class="match-footer">
+              <view class="match-stats">
+                <view class="match-score">
+                  <text class="score-icon">💖</text>
+                  <text class="score-text">{{item.matchScore}}%</text>
+                </view>
+                <view class="team-status" wx:if="{{item.isTeam}}">
+                  <text class="team-icon">👥</text>
+                  <text class="team-text">{{item.teamSize}}人</text>
+                </view>
+              </view>
+              <view class="match-meta-extra">
+                <view class="distance-info" wx:if="{{item.distance}}">
+                  <text class="distance-icon">📍</text>
+                  <text class="distance-text">{{item.distance}}km</text>
+                </view>
+                <view class="popularity-info" wx:if="{{item.views}}">
+                  <text class="popularity-icon">👁</text>
+                  <text class="popularity-text">{{item.views}}</text>
+                </view>
+              </view>
+              
+              <view class="match-actions">
+                <button class="action-btn primary-btn" wx:if="{{item.isTeam}}" catchtap="onJoinTeam" data-id="{{item.id}}">
+                  <text class="btn-text">加入组队</text>
+                </button>
+                <button class="action-btn secondary-btn" wx:else catchtap="onStartMatch" data-id="{{item.id}}">
+                  <text class="btn-text">发起组队</text>
+                </button>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMore}}">
+      <view class="load-more-btn" bindtap="loadMore">
+        <text wx:if="{{!isLoading}}">加载更多</text>
+        <view class="loading-spinner" wx:else>
+          <text>⏳</text>
+          <text>加载中...</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <empty-state
+      wx:if="{{totalCount === 0}}"
+      icon="🔍"
+      title="没有找到匹配的搭子"
+      desc="试试调整筛选条件"
+      button-text="重置筛选"
+      bind:button-tap="resetFilters"
+    ></empty-state>
+
+    <!-- 结果计数 -->
+    <view class="result-count" wx:if="{{totalCount > 0}}">
+      <text>共 {{totalCount}} 个匹配结果</text>
+    </view>
+  </view>
+</view>
+
+<!-- 遮罩层 -->
+<view class="panel-mask {{maskClass}}" bindtap="closePanels" catchtouchmove="preventBubble"></view>
+
+<!-- 筛选面板 -->
+<view class="filter-panel {{filterPanelClass}}" wx:if="{{showFilterPanel}}">
+  <view class="panel-header">
+    <text class="panel-title">筛选条件</text>
+    <view class="panel-reset" bindtap="resetFilters">
+      <text>重置</text>
+    </view>
+  </view>
+  
+  <scroll-view class="panel-body" scroll-y enhanced show-scrollbar="{{false}}">
+    <!-- 活动类型 -->
+    <view class="filter-section">
+      <text class="filter-section-title">搭子类型</text>
+      <view class="filter-options-grid">
+        <view 
+          class="filter-option {{filters.activityType === item.value ? 'filter-option-active' : ''}}" 
+          wx:for="{{activityTypeOptions}}" 
+          wx:key="value"
+          bindtap="onFilterSelect" 
+          data-key="activityType" 
+          data-value="{{item.value}}">
+          <text class="option-icon">{{item.icon}}</text>
+          <text class="option-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 性别偏好 -->
+    <view class="filter-section">
+      <text class="filter-section-title">性别偏好</text>
+      <view class="filter-options-row">
+        <view 
+          class="filter-option-inline {{filters.gender === item.value ? 'filter-option-active' : ''}}" 
+          wx:for="{{genderOptions}}" 
+          wx:key="value"
+          bindtap="onFilterSelect" 
+          data-key="gender" 
+          data-value="{{item.value}}">
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 活动时间 -->
+    <view class="filter-section">
+      <text class="filter-section-title">活动时间</text>
+      <view class="filter-options-row filter-time-options">
+        <view 
+          class="filter-option-inline {{filters.time === item.value ? 'filter-option-active' : ''}}" 
+          wx:for="{{timeOptions}}" 
+          wx:key="value"
+          bindtap="onFilterSelect" 
+          data-key="time" 
+          data-value="{{item.value}}">
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+      <!-- 自定义时间选择器 -->
+      <view class="custom-time-picker" wx:if="{{filters.time === 'custom'}}">
+        <view class="time-picker-item">
+          <text class="time-picker-label">开始日期</text>
+          <picker mode="date" value="{{filters.customStartTime}}" bindchange="onCustomTimeChange" data-field="customStartTime">
+            <view class="time-picker-value {{filters.customStartTime ? '' : 'time-picker-placeholder'}}">
+              {{filters.customStartTime || '选择日期'}}
+            </view>
+          </picker>
+        </view>
+        <text class="time-separator">至</text>
+        <view class="time-picker-item">
+          <text class="time-picker-label">结束日期</text>
+          <picker mode="date" value="{{filters.customEndTime}}" bindchange="onCustomTimeChange" data-field="customEndTime">
+            <view class="time-picker-value {{filters.customEndTime ? '' : 'time-picker-placeholder'}}">
+              {{filters.customEndTime || '选择日期'}}
+            </view>
+          </picker>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 参与人数 -->
+    <view class="filter-section">
+      <text class="filter-section-title">参与人数</text>
+      <view class="filter-options-row">
+        <view 
+          class="filter-option-inline {{filters.people === item.value ? 'filter-option-active' : ''}}" 
+          wx:for="{{peopleOptions}}" 
+          wx:key="value"
+          bindtap="onFilterSelect" 
+          data-key="people" 
+          data-value="{{item.value}}">
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 距离范围 -->
+    <view class="filter-section">
+      <text class="filter-section-title">距离范围</text>
+      <view class="filter-options-row">
+        <view 
+          class="filter-option-inline {{filters.distance === item.value ? 'filter-option-active' : ''}}" 
+          wx:for="{{distanceOptions}}" 
+          wx:key="value"
+          bindtap="onFilterSelect" 
+          data-key="distance" 
+          data-value="{{item.value}}">
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+  
+  <view class="panel-footer">
+    <button class="panel-apply-btn" bindtap="toggleFilterPanel">应用筛选</button>
+  </view>
+</view>
+
+<!-- 排序面板 -->
+<view class="sort-panel {{sortPanelClass}}" wx:if="{{showSortPanel}}">
+  <view class="panel-header">
+    <text class="panel-title">排序方式</text>
+  </view>
+  
+  <view class="sort-options-list">
+    <view 
+      class="sort-option {{sortType === item.value ? 'sort-option-active' : ''}}" 
+      wx:for="{{sortOptions}}" 
+      wx:key="value"
+      bindtap="onSortSelect" 
+      data-value="{{item.value}}">
+      <text class="sort-option-icon">{{item.icon}}</text>
+      <text class="sort-option-label">{{item.label}}</text>
+      <view class="sort-option-check" wx:if="{{sortType === item.value}}">✓</view>
+    </view>
+  </view>
+</view>
+

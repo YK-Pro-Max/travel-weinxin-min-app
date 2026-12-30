@@ -1,0 +1,117 @@
+<!-- pages/spot-message/spot-message.wxml 景点扫码留言 - 朋友圈风格 -->
+<view class="page">
+
+  <!-- 景点信息头部 -->
+  <view class="spot-header" wx:if="{{spot}}">
+    <view class="spot-name">{{spot.name}}</view>
+    <view class="spot-location" wx:if="{{spot.location}}">{{spot.location}}</view>
+    <view class="spot-desc" wx:if="{{spot.description}}">{{spot.description}}</view>
+    <view class="rank-chip" wx:if="{{ranking}}">
+      本周点赞王：{{ranking.nickname}}（{{ranking.like_count}} 赞）· 每周冠军奖 10 积分
+    </view>
+    <view class="spot-meta">{{spot.post_count}} 条留言 · 留言数据每周刷新，请珍惜记录</view>
+  </view>
+
+  <!-- 留言列表 -->
+  <view class="post-list">
+    <view class="post-card" wx:for="{{posts}}" wx:key="id">
+      <view class="post-header">
+        <image wx:if="{{item.avatar}}" class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+        <view wx:else class="avatar avatar-fallback">{{item.avatarText}}</view>
+        <view class="post-user">
+          <view class="nickname">{{item.nickname}}</view>
+          <view class="time">{{item.timeText}}</view>
+        </view>
+        <view class="delete-btn" wx:if="{{item.is_owner}}" catchtap="onDeletePost" data-index="{{index}}">删除</view>
+      </view>
+
+      <view class="post-content" wx:if="{{item.content}}">{{item.content}}</view>
+
+      <view class="post-images {{item.imageMode}}" wx:if="{{item.images.length > 0}}">
+        <image
+          wx:for="{{item.images}}"
+          wx:for-item="img"
+          wx:for-index="imgIndex"
+          wx:key="*this"
+          class="post-image"
+          src="{{img}}"
+          mode="aspectFill"
+          lazy-load
+          catchtap="onPreview"
+          data-index="{{index}}"
+          data-img-index="{{imgIndex}}"
+        />
+      </view>
+
+      <view class="post-actions">
+        <view class="action {{item.liked ? 'liked' : ''}}" catchtap="onLike" data-index="{{index}}">
+          <text class="action-icon">{{item.liked ? '♥' : '♡'}}</text>
+          <text wx:if="{{item.like_count > 0}}">{{item.like_count}}</text>
+        </view>
+        <view class="action" catchtap="onCommentTap" data-index="{{index}}">
+          <text class="action-icon">✎</text>
+          <text wx:if="{{item.comment_count > 0}}">{{item.comment_count}}</text>
+        </view>
+      </view>
+
+      <view class="post-comments" wx:if="{{item.comments.length > 0}}">
+        <view class="comment-item" wx:for="{{item.comments}}" wx:for-item="c" wx:key="id">
+          <text class="comment-user">{{c.user.nickname}}：</text>
+          <text class="comment-text">{{c.content}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="load-status" wx:if="{{spot}}">{{loadingText}}</view>
+  </view>
+
+  <!-- 评论输入栏 -->
+  <view class="comment-bar {{activePostId !== null ? 'show' : ''}}">
+    <input
+      class="comment-input"
+      value="{{commentValue}}"
+      placeholder="友善评论..."
+      confirm-type="send"
+      focus="{{commentFocus}}"
+      bindinput="onCommentInput"
+      bindblur="onCommentBlur"
+      bindconfirm="sendComment"
+    />
+    <button class="send-btn" size="mini" catchtap="sendComment" disabled="{{sendingComment || !commentValue}}">发送</button>
+    <view class="comment-cancel" catchtap="onCancelComment">✕</view>
+  </view>
+
+  <!-- 悬浮发布按钮 -->
+  <view class="fab {{activePostId !== null ? 'fab-raised' : ''}}" catchtap="onOpenPublisher">＋</view>
+
+  <!-- 发布面板 -->
+  <view class="publisher-mask" wx:if="{{showPublisher}}" catchtap="onClosePublisher">
+    <view class="publisher" catchtap="noop">
+      <view class="publisher-header">
+        <view class="publisher-title">发布留言</view>
+        <view class="publisher-close" catchtap="onClosePublisher">✕</view>
+      </view>
+      <textarea
+        class="publisher-textarea"
+        value="{{publishContent}}"
+        placeholder="记录此刻的旅行心情..."
+        maxlength="1000"
+        bindinput="onPublishInput"
+        bindblur="onPublishContentBlur"
+      ></textarea>
+      <view class="char-count">{{publishContent.length}}/1000</view>
+
+      <view class="image-grid">
+        <view class="image-item" wx:for="{{publishImages}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" />
+          <view class="image-remove" catchtap="onRemoveImage" data-index="{{index}}">✕</view>
+        </view>
+        <view class="image-add" wx:if="{{publishImages.length < 9}}" catchtap="onChooseImage">＋</view>
+      </view>
+
+      <button class="publish-btn" catchtap="onPublish" disabled="{{publishing || (!publishContent && publishImages.length === 0)}}">发布</button>
+      <view class="publish-tip">留言将保存一周，每周点赞最多者获 10 积分</view>
+    </view>
+  </view>
+
+</view>

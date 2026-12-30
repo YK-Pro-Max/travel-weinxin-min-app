@@ -1,0 +1,55 @@
+<view class="container">
+  <view class="page-header">
+    <text class="page-title">高校合作</text>
+  </view>
+  
+  <!-- 合作介绍 -->
+  <view class="section">
+    <text class="section-title">关于我们的高校合作计划</text>
+    <text class="section-content">
+      访山河致力于与全国各大高校建立深度合作关系，为大学生提供优质的旅行体验和社会实践机会。通过校企合作，我们希望能够为学生提供更多元化的成长平台。
+    </text>
+  </view>
+  
+  <!-- 合作优势 -->
+  <view class="section">
+    <text class="section-title">合作优势</text>
+    <view class="advantage-list">
+      <view class="advantage-item">
+        <view class="advantage-icon">🎓</view>
+        <text class="advantage-text">为学生提供实习和就业机会</text>
+      </view>
+      <view class="advantage-item">
+        <view class="advantage-icon">💰</view>
+        <text class="advantage-text">学生专属优惠价格</text>
+      </view>
+      <view class="advantage-item">
+        <view class="advantage-icon">🏆</view>
+        <text class="advantage-text">校企联合活动策划</text>
+      </view>
+      <view class="advantage-item">
+        <view class="advantage-icon">🤝</view>
+        <text class="advantage-text">校园大使计划</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 合作高校 -->
+  <view class="section">
+    <text class="section-title">合作高校</text>
+    <view class="university-list">
+      <view class="university-item">北京大学</view>
+      <view class="university-item">清华大学</view>
+      <view class="university-item">复旦大学</view>
+      <view class="university-item">上海交通大学</view>
+      <view class="university-item">浙江大学</view>
+      <view class="university-item">武汉大学</view>
+    </view>
+  </view>
+  
+  <!-- 申请合作 -->
+  <view class="section">
+    <text class="section-title">申请合作</text>
+    <button class="apply-btn" bindtap="onApplyCooperation">立即申请合作</button>
+  </view>
+</view>

@@ -1,0 +1,244 @@
+<view class="container">
+  <view class="page-header">
+    <view class="back-btn" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="page-title">学生认证</text>
+  </view>
+
+  <view class="auth-intro">
+    <text class="intro-title">人工审核认证</text>
+    <text class="intro-desc">提交学生证信息，等待管理员审核</text>
+  </view>
+
+  <view wx:if="{{!hasApplication}}" class="form-section">
+    <view class="form-item">
+      <text class="form-label">姓名 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入真实姓名" 
+        value="{{formData.realName}}" 
+        bindinput="onInputChange"
+        data-field="realName"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">学号 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入学号" 
+        value="{{formData.studentId}}" 
+        bindinput="onInputChange" 
+        data-field="studentId"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">学校名称 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入学校名称" 
+        value="{{formData.university}}" 
+        bindinput="onInputChange" 
+        data-field="university"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">院系 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入院系名称" 
+        value="{{formData.department}}" 
+        bindinput="onInputChange" 
+        data-field="department"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">专业</text>
+      <input 
+        class="form-input" 
+        placeholder="请输入专业名称（选填）" 
+        value="{{formData.major}}" 
+        bindinput="onInputChange" 
+        data-field="major"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">入学年份 <text class="required">*</text></text>
+      <picker mode="selector" range="{{enrollmentYears}}" bindchange="onYearChange">
+        <view class="form-picker">
+          <text>{{formData.enrollmentYear || '请选择入学年份'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">联系电话</text>
+      <input 
+        class="form-input" 
+        type="number"
+        placeholder="请输入手机号（选填）" 
+        value="{{formData.phone}}" 
+        bindinput="onInputChange" 
+        data-field="phone"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">学生证照片 <text class="required">*</text></text>
+      <view wx:if="{{!studentCardImage}}" class="upload-area" bindtap="onImageUpload">
+        <view class="upload-icon">+</view>
+        <text class="upload-text">点击上传学生证照片</text>
+        <text class="upload-hint">支持JPG、PNG格式，单个文件不超过5MB</text>
+      </view>
+      <view wx:else class="image-preview" bindtap="previewImage">
+        <image class="preview-image" src="{{studentCardImage}}" mode="aspectFit" />
+        <view class="remove-btn" bindtap="removeImage">
+          <text class="remove-icon">×</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">学信网在线学籍认证报告截图 <text class="required">*</text></text>
+      <text class="chsi-guide">获取方式：登录学信网（chsi.com.cn）→ 学籍学历查询 → 申请「教育部学籍在线验证报告」→ 截图保存后上传</text>
+      <view wx:if="{{!chsiReportImage}}" class="upload-area" bindtap="onChsiUpload">
+        <view class="upload-icon">+</view>
+        <text class="upload-text">点击上传学信网认证报告截图</text>
+        <text class="upload-hint">截图需包含姓名、学籍状态、学校名称，支持JPG、PNG格式，不超过5MB</text>
+      </view>
+      <view wx:else class="image-preview" bindtap="previewChsiImage">
+        <image class="preview-image" src="{{chsiReportImage}}" mode="aspectFit" />
+        <view class="remove-btn" bindtap="removeChsiImage">
+          <text class="remove-icon">×</text>
+        </view>
+      </view>
+    </view>
+
+    <button
+      class="submit-btn"
+      type="primary"
+      bindtap="onSubmit"
+      loading="{{isSubmitting}}"
+      disabled="{{isSubmitting}}"
+    >
+      {{isSubmitting ? '正在提交...' : '提交认证申请'}}
+    </button>
+
+    <text class="tips">提交后请耐心等待审核，审核结果将通过站内消息通知</text>
+  </view>
+
+  <view wx:else class="status-section">
+    <view class="status-card">
+      <view class="status-icon {{status}}">
+        <text wx:if="{{status === 'pending'}}">⏳</text>
+        <text wx:elif="{{status === 'approved'}}">✓</text>
+        <text wx:else>✗</text>
+      </view>
+      <text class="status-text">
+        {{status === 'pending' ? '审核中' : status === 'approved' ? '认证通过' : '认证失败'}}
+      </text>
+      <text class="status-desc">
+        {{status === 'pending' ? '管理员正在审核您的申请，请耐心等待' : 
+          status === 'approved' ? '恭喜！您已成功完成学生认证' : 
+          '抱歉，您的申请未通过，请查看拒绝原因'}}
+      </text>
+    </view>
+
+    <view class="detail-btn" bindtap="viewStatus">查看详情</view>
+
+    <view wx:if="{{status === 'rejected'}}" class="reapply-btn" bindtap="reapply">
+      重新提交申请
+    </view>
+  </view>
+
+  <view class="modal" wx:if="{{showSuccessModal}}">
+    <view class="modal-overlay"></view>
+    <view class="modal-content success-modal">
+      <view class="success-icon-ring">
+        <view class="success-checkmark">
+          <view class="check-icon"></view>
+        </view>
+      </view>
+      <text class="success-title">提交成功</text>
+      <text class="success-desc">您的学生认证申请已提交，请等待管理员审核</text>
+      <text class="success-countdown">{{backCountdown}} 秒后自动返回</text>
+      <button class="modal-btn" bindtap="closeSuccessModal">立即返回</button>
+    </view>
+  </view>
+
+  <view class="modal" wx:if="{{showStatusModal}}">
+    <view class="modal-overlay" bindtap="closeStatusModal"></view>
+    <view class="modal-content status-detail-modal">
+      <view class="modal-header">
+        <text class="modal-title">认证详情</text>
+        <view class="modal-close" bindtap="closeStatusModal">×</view>
+      </view>
+      <view class="modal-body">
+        <view wx:if="{{application}}" class="detail-list">
+          <view class="detail-item">
+            <text class="detail-label">姓名</text>
+            <text class="detail-value">{{application.realName}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">学号</text>
+            <text class="detail-value">{{application.studentId}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">学校</text>
+            <text class="detail-value">{{application.university}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">院系</text>
+            <text class="detail-value">{{application.department}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">专业</text>
+            <text class="detail-value">{{application.major || '-'}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">入学年份</text>
+            <text class="detail-value">{{application.enrollmentYear}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">联系电话</text>
+            <text class="detail-value">{{application.phone || '-'}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">学生证照片</text>
+            <image
+              class="detail-image"
+              src="{{application.studentCardImage}}"
+              mode="widthFix"
+              bindtap="previewImage"
+            />
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">学信网认证报告截图</text>
+            <image
+              wx:if="{{application.chsiReportImage}}"
+              class="detail-image"
+              src="{{application.chsiReportImage}}"
+              mode="widthFix"
+              bindtap="previewChsiImage"
+            />
+            <text wx:else class="detail-value">-</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">申请时间</text>
+            <text class="detail-value">{{application.createdAt}}</text>
+          </view>
+          <view wx:if="{{application.rejectReason}}" class="detail-item reject-reason">
+            <text class="detail-label">拒绝原因</text>
+            <text class="detail-value">{{application.rejectReason}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

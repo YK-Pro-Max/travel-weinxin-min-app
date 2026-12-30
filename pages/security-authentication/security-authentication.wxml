@@ -1,0 +1,62 @@
+<view class="container">
+  <view class="page-header">
+    <text class="page-title">安全认证</text>
+  </view>
+  
+  <!-- 认证状态 -->
+  <view class="section">
+    <view class="auth-status">
+      <view class="status-icon">🔒</view>
+      <text class="status-text">您的账户安全等级</text>
+      <text class="security-level" style="color: {{securityLevelColor}}">{{securityLevel}}</text>
+    </view>
+  </view>
+  
+  <!-- 认证项目 -->
+  <view class="section">
+    <text class="section-title">认证项目</text>
+    
+    <!-- 实名认证 -->
+    <view class="auth-item" bindtap="onAuthItemTap" data-type="id-card">
+      <view class="auth-info">
+        <view class="auth-icon">🆔</view>
+        <text class="auth-name">实名认证</text>
+      </view>
+      <view class="auth-status-right">
+        <text class="auth-status-text {{userInfo.isAuthenticated ? 'auth' : 'not-auth'}}">{{userInfo.isAuthenticated ? '已认证' : '未认证'}}</text>
+        <view class="auth-arrow">›</view>
+      </view>
+    </view>
+    
+    <!-- 学生证认证 -->
+    <view class="auth-item" bindtap="onAuthItemTap" data-type="student-card">
+      <view class="auth-info">
+        <view class="auth-icon">🎓</view>
+        <text class="auth-name">学生证认证</text>
+      </view>
+      <view class="auth-status-right">
+        <text class="auth-status-text {{userInfo.isStudentAuthenticated ? 'auth' : 'not-auth'}}">{{userInfo.isStudentAuthenticated ? '已认证' : '未认证'}}</text>
+        <view class="auth-arrow">›</view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 安全提示 -->
+  <view class="section">
+    <text class="section-title">安全提示</text>
+    <view class="tips-list">
+      <view class="tip-item">
+        <text class="tip-bullet">•</text>
+        <text class="tip-text">完成实名认证可以提高账户安全性</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-bullet">•</text>
+        <text class="tip-text">学生证认证可以享受学生专属优惠</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-bullet">•</text>
+        <text class="tip-text">请勿将账户信息透露给他人</text>
+      </view>
+    </view>
+  </view>
+</view>

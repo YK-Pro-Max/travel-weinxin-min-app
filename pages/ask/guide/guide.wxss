@@ -1,0 +1,297 @@
+/* pages/ask/guide/guide.wxss - AI 旅行攻略 */
+page {
+  background: #f4f8f6;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+  box-sizing: border-box;
+  padding-bottom: 60rpx;
+}
+
+/* ===== 表单 ===== */
+.form-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx 28rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.03);
+}
+
+.field {
+  margin-bottom: 30rpx;
+}
+
+.field:last-of-type {
+  margin-bottom: 0;
+}
+
+.field-label {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2b27;
+  margin-bottom: 16rpx;
+}
+
+.required {
+  color: #e07856;
+}
+
+.field-input {
+  height: 80rpx;
+  padding: 0 24rpx;
+  background: #f2f6f4;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: #1f2b27;
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+}
+
+.stepper-btn {
+  width: 72rpx;
+  height: 72rpx;
+  background: #e5f5ee;
+  color: #1f9d6d;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+.stepper-value {
+  flex: 1;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2b27;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.chip {
+  padding: 14rpx 28rpx;
+  background: #f2f6f4;
+  color: #5c6a64;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  border: 2rpx solid transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.chip:active {
+  transform: scale(0.93);
+}
+
+/* 选中态：品牌绿渐变实底 + 白字 + 绿描边 + 轻投影，对比清晰 */
+.chip-active {
+  background: linear-gradient(135deg, #3dd3a3, #1f9d6d);
+  color: #ffffff;
+  border-color: #1f9d6d;
+  font-weight: 600;
+  box-shadow: 0 4rpx 14rpx rgba(31, 157, 109, 0.30);
+}
+
+.chip-check {
+  font-weight: 700;
+  margin-right: 4rpx;
+}
+
+.generate-btn {
+  margin-top: 12rpx;
+  padding: 24rpx 0;
+  background: linear-gradient(135deg, #34c89a, #1f9d6d);
+  color: #ffffff;
+  border-radius: 44rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.btn-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ===== 结果 ===== */
+.result-section {
+  margin-top: 28rpx;
+}
+
+.result-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.03);
+}
+
+.card-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #1f2b27;
+  margin-bottom: 14rpx;
+}
+
+.card-text {
+  font-size: 27rpx;
+  color: #41504a;
+  line-height: 1.6;
+}
+
+.raw-text {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.raw-tip {
+  margin-top: 16rpx;
+  font-size: 23rpx;
+  color: #b0bdb7;
+}
+
+.day-card {
+  border-left: 6rpx solid #2bb27f;
+}
+
+.day-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.day-badge {
+  flex-shrink: 0;
+  padding: 6rpx 16rpx;
+  background: linear-gradient(135deg, #34c89a, #1f9d6d);
+  color: #ffffff;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-right: 16rpx;
+}
+
+.day-title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #1f2b27;
+}
+
+.day-block {
+  margin-bottom: 14rpx;
+}
+
+.day-block:last-child {
+  margin-bottom: 0;
+}
+
+.block-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f9d6d;
+  margin-bottom: 8rpx;
+}
+
+.block-line {
+  font-size: 26rpx;
+  color: #41504a;
+  line-height: 1.6;
+}
+
+/* ===== 加载 ===== */
+.result-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 0;
+}
+
+.spinner {
+  width: 36rpx;
+  height: 36rpx;
+  border: 4rpx solid #cdeadd;
+  border-top-color: #1f9d6d;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin-right: 18rpx;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 27rpx;
+  color: #5c6a64;
+}
+
+/* ===== 微调与保存 ===== */
+.action-bar {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.refine-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.refine-input {
+  flex: 1;
+  height: 76rpx;
+  padding: 0 24rpx;
+  background: #f2f6f4;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #1f2b27;
+}
+
+.refine-btn {
+  margin-left: 16rpx;
+  padding: 0 32rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  background: #e5f5ee;
+  color: #1f9d6d;
+  border-radius: 16rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.save-row {
+  display: flex;
+  gap: 20rpx;
+}
+
+.save-btn {
+  flex: 1;
+  padding: 22rpx 0;
+  background: linear-gradient(135deg, #34c89a, #1f9d6d);
+  color: #ffffff;
+  border-radius: 40rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.plans-btn {
+  flex: 1;
+  padding: 22rpx 0;
+  background: #f2f6f4;
+  color: #5c6a64;
+  border-radius: 40rpx;
+  text-align: center;
+  font-size: 28rpx;
+}

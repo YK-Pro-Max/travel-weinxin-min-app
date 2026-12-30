@@ -1,0 +1,20 @@
+{
+  "name": "wecheat",
+
+  "main": "backend/index.js",
+  "scripts": {
+    "start": "node backend/watchdog.js",
+    "start:raw": "node backend/index.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.1.1",
+    "mysql2": "^3.9.1",
+    "ws": "^8.21.0"
+  }
+}

@@ -1,0 +1,55 @@
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="header-text">纪念商品</text>
+    </view>
+    <view class="header-right">
+      <text class="points-text">积分余额: {{userPoints}} 点</text>
+    </view>
+  </view>
+
+  <!-- 分类标签 -->
+  <view class="categories">
+    <view class="category-item {{activeCategory === 'all' ? 'active' : ''}}" bindtap="onCategoryTap" data-category="all">全部</view>
+    <view class="category-item {{activeCategory === 'cultural' ? 'active' : ''}}" bindtap="onCategoryTap" data-category="cultural">景区文创</view>
+    <view class="category-item {{activeCategory === 'points' ? 'active' : ''}}" bindtap="onCategoryTap" data-category="points">积分兑换</view>
+    <view class="category-item {{activeCategory === 'group' ? 'active' : ''}}" bindtap="onCategoryTap" data-category="group">拼团门票</view>
+  </view>
+  
+  <!-- 商品网格布局 -->
+  <view class="goods-list">
+    <view class="empty-state" wx:if="{{!loading && filteredGoods.length === 0}}">
+      <text class="empty-text">暂无商品，敬请期待</text>
+    </view>
+    <view class="goods-item" wx:for="{{filteredGoods}}" wx:key="id">
+      <!-- 商品图片 -->
+      <view class="goods-image" style="background-image: url({{item.image}});" bindtap="onGoodsTap" data-id="{{item.id}}"></view>
+
+      <!-- 商品信息 -->
+      <view class="goods-info" bindtap="onGoodsTap" data-id="{{item.id}}">
+        <view class="goods-name">{{item.name}}</view>
+        <view class="goods-desc">{{item.category || item.description}}</view>
+
+        <!-- 价格/积分 -->
+        <view class="goods-price">
+          <text wx:if="{{item.type === 'points'}}">{{item.points_price}} 积分</text>
+          <text wx:else>¥{{item.price}}</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <button class="buy-btn" bindtap="onBuyGoods" data-id="{{item.id}}" data-type="{{item.type}}">
+        <text wx:if="{{item.type === 'points'}}">积分兑换</text>
+        <text wx:elif="{{item.type === 'group'}}">参与拼团</text>
+        <text wx:else>立即购买</text>
+      </button>
+    </view>
+  </view>
+  
+  <!-- 底部购物车图标 -->
+  <view class="cart-icon" bindtap="onCartTap">
+    <text class="cart-emoji">🛒</text>
+    <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
+  </view>
+</view>

@@ -1,0 +1,12 @@
+{
+  "usingComponents": {
+    "loading-state": "../../components/loading-state/loading-state",
+    "empty-state": "../../components/empty-state/empty-state",
+    "error-state": "../../components/error-state/error-state"
+  },
+  "enablePullDownRefresh": false,
+  "backgroundTextStyle": "dark",
+  "backgroundColor": "#f5f6f5",
+  "navigationBarTitleText": "智旅社区",
+  "onReachBottomDistance": 80
+}

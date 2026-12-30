@@ -1,0 +1,180 @@
+<view class="container">
+  <view class="login-card">
+    <view class="logo-section">
+      <text class="logo-text">访山河</text>
+      <text class="slogan">发现美好旅程，遇见志同道合的伙伴</text>
+    </view>
+
+    <!-- ========== 错误提示 ========== -->
+    <view class="error-message" wx:if="{{errorMessage}}">
+      <text class="error-icon">⚠️</text>
+      <text>{{errorMessage}}</text>
+    </view>
+
+    <!-- ========== Tab 切换栏 ========== -->
+    <view class="tab-bar">
+      <view class="tab-item {{activeTab === 'login' ? 'active' : ''}}" data-tab="login" bindtap="switchTab">
+        <text>登录</text>
+      </view>
+      <view class="tab-item {{activeTab === 'register' ? 'active' : ''}}" data-tab="register" bindtap="switchTab">
+        <text>注册</text>
+      </view>
+      <view class="tab-item {{activeTab === 'forgot' ? 'active' : ''}}" data-tab="forgot" bindtap="switchTab">
+        <text>找回密码</text>
+      </view>
+    </view>
+
+    <!-- ============================ 密码登录 ============================ -->
+    <view wx:if="{{activeTab === 'login'}}" class="form-section">
+      <view class="form-group">
+        <text class="label">账号</text>
+        <input class="input" placeholder="用户名 / 邮箱"
+          value="{{loginForm.identifier}}" data-field="identifier" bindinput="onLoginInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">密码</text>
+        <input class="input" type="password" placeholder="请输入密码"
+          value="{{loginForm.password}}" data-field="password" bindinput="onLoginInput" />
+      </view>
+
+      <button class="submit-btn primary-btn" bindtap="handlePasswordLogin"
+        disabled="{{isSubmitting}}" loading="{{isSubmitting}}">
+        登 录
+      </button>
+    </view>
+
+    <!-- ============================ 注册 ============================ -->
+    <view wx:if="{{activeTab === 'register'}}" class="form-section">
+      <view class="form-group">
+        <text class="label">用户名 *</text>
+        <input class="input" placeholder="3-20位字母、数字或下划线"
+          value="{{registerForm.username}}" data-field="username" bindinput="onRegisterInput" maxlength="20" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">邮箱 *</text>
+        <input class="input" type="text" placeholder="请输入邮箱地址"
+          value="{{registerForm.email}}" data-field="email" bindinput="onRegisterInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">密码 *</text>
+        <input class="input" type="password" placeholder="至少6位密码"
+          value="{{registerForm.password}}" data-field="password" bindinput="onRegisterInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">确认密码 *</text>
+        <input class="input" type="password" placeholder="再次输入密码"
+          value="{{registerForm.confirmPassword}}" data-field="confirmPassword" bindinput="onRegisterInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">昵称</text>
+        <input class="input" placeholder="选填，默认为用户名"
+          value="{{registerForm.nickname}}" data-field="nickname" bindinput="onRegisterInput" maxlength="20" />
+      </view>
+
+      <button class="submit-btn primary-btn" bindtap="handleRegister"
+        disabled="{{isSubmitting}}" loading="{{isSubmitting}}">
+        注 册
+      </button>
+
+      <view class="form-footer">
+        <text class="footer-text">已有账号？</text>
+        <text class="footer-link" data-tab="login" bindtap="switchTab">去登录</text>
+      </view>
+    </view>
+
+    <!-- ============================ 找回密码 ============================ -->
+    <view wx:if="{{activeTab === 'forgot'}}" class="form-section">
+      <!-- 步骤指示器 -->
+      <view class="step-indicator">
+        <view class="step {{forgotStep >= 1 ? 'active' : ''}}">
+          <view class="step-num">1</view>
+          <text class="step-text">输入账号</text>
+        </view>
+        <view class="step-line {{forgotStep >= 2 ? 'active' : ''}}"></view>
+        <view class="step {{forgotStep >= 2 ? 'active' : ''}}">
+          <view class="step-num">2</view>
+          <text class="step-text">验证身份</text>
+        </view>
+        <view class="step-line {{forgotStep >= 3 ? 'active' : ''}}"></view>
+        <view class="step {{forgotStep >= 3 ? 'active' : ''}}">
+          <view class="step-num">3</view>
+          <text class="step-text">重置密码</text>
+        </view>
+      </view>
+
+      <!-- 步骤1: 输入账号 -->
+      <view wx:if="{{forgotStep === 1}}" class="forgot-step">
+        <view class="form-group">
+          <text class="label">账号</text>
+          <input class="input" placeholder="用户名 / 邮箱"
+            value="{{forgotForm.identifier}}" data-field="identifier" bindinput="onForgotInput" />
+        </view>
+        <button class="submit-btn primary-btn" bindtap="handleForgotSendCode"
+          disabled="{{isSubmitting}}" loading="{{isSubmitting}}">
+          发送验证码
+        </button>
+      </view>
+
+      <!-- 步骤2: 验证验证码 -->
+      <view wx:if="{{forgotStep === 2}}" class="forgot-step">
+        <view class="form-group">
+          <text class="label">验证码</text>
+          <input class="input" type="number" placeholder="请输入6位验证码" maxlength="6"
+            value="{{forgotForm.code}}" data-field="code" bindinput="onForgotInput" />
+        </view>
+        <view class="forgot-actions">
+          <button class="submit-btn primary-btn" bindtap="handleForgotVerifyCode"
+            disabled="{{isSubmitting}}" loading="{{isSubmitting}}">
+            验证
+          </button>
+          <button class="text-btn" bindtap="handleForgotSendCode" disabled="{{isSubmitting}}">
+            重新发送
+          </button>
+        </view>
+      </view>
+
+      <!-- 步骤3: 设置新密码 -->
+      <view wx:if="{{forgotStep === 3}}" class="forgot-step">
+        <view class="form-group">
+          <text class="label">新密码</text>
+          <input class="input" type="password" placeholder="至少6位新密码"
+            value="{{forgotForm.newPassword}}" data-field="newPassword" bindinput="onForgotInput" />
+        </view>
+        <view class="form-group">
+          <text class="label">确认新密码</text>
+          <input class="input" type="password" placeholder="再次输入新密码"
+            value="{{forgotForm.confirmPassword}}" data-field="confirmPassword" bindinput="onForgotInput" />
+        </view>
+        <button class="submit-btn primary-btn" bindtap="handleResetPassword"
+          disabled="{{isSubmitting}}" loading="{{isSubmitting}}">
+          重置密码
+        </button>
+      </view>
+
+      <view class="form-footer">
+        <text class="footer-link" data-tab="login" bindtap="switchTab">返回登录</text>
+      </view>
+    </view>
+
+    <!-- ========== 协议勾选 ========== -->
+    <view class="agreement-section">
+      <checkbox-group bindchange="onAgreementChange">
+        <label class="checkbox-label">
+          <checkbox value="agree" checked="{{agreed}}" />
+          <text class="agreement-text">
+            我已阅读并同意
+            <text class="agreement-link" bindtap="onTermsTap">《用户协议》</text>、
+            <text class="agreement-link" bindtap="onPrivacyTap">《隐私政策》</text>
+            和
+            <text class="agreement-link" bindtap="onPlatformTap">《平台服务协议》</text>
+          </text>
+        </label>
+      </checkbox-group>
+    </view>
+  </view>
+</view>

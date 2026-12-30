@@ -1,0 +1,68 @@
+<!-- ugc-works.wxml 我的作品 -->
+<view class="container">
+  <!-- Tab 切换 -->
+  <view class="tabs">
+    <view class="tab-item {{activeTab === 'photos' ? 'tab-active' : ''}}" bindtap="onTabChange" data-tab="photos">
+      <text>图文 {{photos.length}}</text>
+    </view>
+    <view class="tab-item {{activeTab === 'videos' ? 'tab-active' : ''}}" bindtap="onTabChange" data-tab="videos">
+      <text>视频 {{videos.length}}</text>
+    </view>
+  </view>
+
+  <!-- 图文列表 -->
+  <block wx:if="{{activeTab === 'photos'}}">
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{photos.length === 0}}">
+      <image class="empty-image" src="/images/empty-orders.svg" mode="aspectFit"></image>
+      <text class="empty-text">暂无发布的图文</text>
+      <text class="empty-subtext">快去发布一些精彩的图文内容吧</text>
+    </view>
+
+    <view class="works-grid" wx:else>
+      <view class="work-item" wx:for="{{photos}}" wx:key="id" bindtap="onWorkTap" data-id="{{item.id}}">
+        <image class="work-cover" src="{{item.cover || ''}}" mode="aspectFill" lazy-load="{{true}}"></image>
+        <view class="work-info">
+          <text class="work-title">{{item.title}}</text>
+          <view class="work-meta">
+            <text class="work-date">{{item.createdAt}}</text>
+            <view class="work-stats">
+              <text class="stat-item">❤️ {{item.likes || 0}}</text>
+              <text class="stat-item">💬 {{item.comments || 0}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 视频列表 -->
+  <block wx:else>
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{videos.length === 0}}">
+      <image class="empty-image" src="/images/empty-orders.svg" mode="aspectFit"></image>
+      <text class="empty-text">暂无上传的视频</text>
+      <text class="empty-subtext">快去上传一些精彩的视频内容吧</text>
+    </view>
+
+    <view class="works-grid" wx:else>
+      <view class="work-item" wx:for="{{videos}}" wx:key="id" bindtap="onWorkTap" data-id="{{item.id}}">
+        <view class="video-cover-container">
+          <image class="work-cover" src="{{item.cover || ''}}" mode="aspectFill" lazy-load="{{true}}"></image>
+          <view class="play-icon">▶️</view>
+        </view>
+        <view class="work-info">
+          <text class="work-title">{{item.title}}</text>
+          <view class="work-meta">
+            <text class="work-date">{{item.createdAt}}</text>
+            <view class="work-stats">
+              <text class="stat-item">❤️ {{item.likes || 0}}</text>
+              <text class="stat-item">💬 {{item.comments || 0}}</text>
+              <text class="stat-item">⭐ {{item.collects || 0}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

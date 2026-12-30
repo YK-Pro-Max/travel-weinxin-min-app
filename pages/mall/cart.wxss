@@ -1,0 +1,293 @@
+/* cart.wxss */
+.container {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 顶部导航栏 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+  background-color: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.back-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+  color: #333;
+}
+
+.header-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-right {
+  color: #ff6b6b;
+  font-size: 28rpx;
+}
+
+.clear-text {
+  font-weight: bold;
+}
+
+/* 购物车内容 */
+.cart-content {
+  min-height: 600rpx;
+}
+
+/* 购物车为空 */
+.empty-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+  background-color: white;
+  border-radius: 20rpx;
+}
+
+.empty-emoji {
+  font-size: 120rpx;
+  margin-bottom: 40rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  margin-bottom: 40rpx;
+}
+
+.go-shopping-btn {
+  background-color: #4CAF50;
+  color: white;
+  padding: 20rpx 60rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+}
+
+/* 购物车列表 */
+.cart-list {
+  background-color: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+/* 购物车项 */
+.cart-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+/* 选择框 */
+.select-box {
+  margin-right: 20rpx;
+}
+
+.checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border: 2rpx solid #ccc;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.checkbox.checked {
+  background-color: #4CAF50;
+  border-color: #4CAF50;
+}
+
+.check-icon {
+  color: white;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+/* 商品图片 */
+.item-image {
+  width: 150rpx;
+  height: 150rpx;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 10rpx;
+  margin-right: 20rpx;
+}
+
+/* 商品信息 */
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.item-desc {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.item-price {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff6b6b;
+}
+
+/* 数量控制 */
+.quantity-control {
+  display: flex;
+  align-items: center;
+  margin-left: 20rpx;
+}
+
+.quantity-btn {
+  width: 60rpx;
+  height: 60rpx;
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #333;
+}
+
+.quantity-btn.minus {
+  border-radius: 30rpx 0 0 30rpx;
+}
+
+.quantity-btn.plus {
+  border-radius: 0 30rpx 30rpx 0;
+}
+
+.quantity-input {
+  width: 80rpx;
+  height: 60rpx;
+  background-color: white;
+  border-top: 1rpx solid #f5f5f5;
+  border-bottom: 1rpx solid #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 底部结算栏 */
+.checkout-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 全选 */
+.select-all {
+  display: flex;
+  align-items: center;
+  margin-right: 20rpx;
+}
+
+.select-all-text {
+  font-size: 28rpx;
+  color: #333;
+  margin-left: 10rpx;
+}
+
+/* 总价信息 */
+.total-info {
+  flex: 1;
+  text-align: right;
+  margin-right: 20rpx;
+}
+
+.total-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.total-price {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ff6b6b;
+  margin-left: 10rpx;
+  transition: all 0.3s ease;
+}
+
+.total-price.price-animation {
+  animation: priceChange 0.3s ease;
+  color: #ff4444;
+  transform: scale(1.1);
+}
+
+@keyframes priceChange {
+  0% {
+    transform: scale(1);
+    color: #ff6b6b;
+  }
+  50% {
+    transform: scale(1.2);
+    color: #ff4444;
+  }
+  100% {
+    transform: scale(1.1);
+    color: #ff4444;
+  }
+}
+
+.total-count {
+  font-size: 24rpx;
+  color: #666;
+  margin-left: 10rpx;
+}
+
+/* 结算按钮 */
+.checkout-btn {
+  width: 200rpx;
+  height: 80rpx;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}

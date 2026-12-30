@@ -1,0 +1,88 @@
+<view class="chat-container">
+  <!-- 顶部导航栏 -->
+  <view class="chat-navbar">
+    <view class="chat-nav-back" bindtap="onBack">‹</view>
+    <view class="chat-nav-title">{{userName}}</view>
+    <view class="chat-nav-actions">
+      <text class="chat-nav-icon" bindtap="onMore">⋯</text>
+    </view>
+  </view>
+
+  <!-- 聊天内容区域 -->
+  <view class="chat-content">
+    <!-- 消息列表渲染 -->
+    <block wx:for="{{chatMessages}}" wx:key="id">
+      <!-- 时间分割线 -->
+      <view class="message-time-bubble">{{item.date}} {{item.time}}</view>
+      
+      <!-- 普通消息 -->
+      <view wx:if="{{item.type === 'sent' || item.type === 'received'}}" class="message-row {{item.type === 'received' ? 'left' : 'right'}}">
+        <!-- 对方头像 -->
+        <view wx:if="{{item.type === 'received'}}" class="message-avatar">
+          <image src="{{userAvatar || 'https://placeholder.pics/svg/40x40/DEDEDE/555555/头像'}}" mode="aspectFill"></image>
+        </view>
+        
+        <!-- 消息内容 -->
+        <view class="message-bubble {{item.type === 'received' ? 'left' : 'right'}} {{item.type === 'received' ? 'received' : (item.status === 'sending' ? 'sending' : '')}}">
+          {{item.content}}
+        </view>
+        
+        <!-- 我的头像 -->
+        <view wx:if="{{item.type === 'sent'}}" class="message-avatar">
+          <image src="https://placeholder.pics/svg/40x40/4CAF50/FFFFFF/我" mode="aspectFill"></image>
+        </view>
+      </view>
+      
+      <!-- 系统消息 -->
+      <view wx:elif="{{item.type === 'system'}}" class="message-system">
+        {{item.content}}
+      </view>
+      
+      <!-- 加入请求消息 -->
+      <view wx:elif="{{item.type === 'joinRequest'}}" class="message-row left">
+        <!-- 对方头像 -->
+        <view class="message-avatar">
+          <image src="{{userAvatar || 'https://placeholder.pics/svg/40x40/DEDEDE/555555/头像'}}" mode="aspectFill"></image>
+        </view>
+        
+        <!-- 加入请求内容 -->
+        <view class="message-join-request">
+          <view class="join-request-content">{{item.content}}</view>
+          <view wx:if="{{item.status === 'pending'}}" class="join-request-actions">
+            <view class="join-request-btn reject" bindtap="handleJoinRequest" data-messageid="{{item.id}}" data-action="reject">
+              拒绝
+            </view>
+            <view class="join-request-btn accept" bindtap="handleJoinRequest" data-messageid="{{item.id}}" data-action="accept">
+              同意
+            </view>
+          </view>
+          <view wx:elif="{{item.status === 'accepted'}}" class="join-request-status accepted">
+            已同意
+          </view>
+          <view wx:elif="{{item.status === 'rejected'}}" class="join-request-status rejected">
+            已拒绝
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 消息输入区域 -->
+  <view class="chat-input-area">
+    <input 
+      class="chat-input" 
+      placeholder="输入消息..." 
+      placeholder-class="search-placeholder"
+      value="{{inputMessage}}"
+      bindinput="onInputChange"
+      bindfocus="onInputFocus"
+      bindblur="onInputBlur"
+    />
+    <view 
+      class="chat-send-btn" 
+      catchtap="onSendMessage"
+    >
+      <text class="send-icon">发送</text>
+    </view>
+  </view>
+</view>

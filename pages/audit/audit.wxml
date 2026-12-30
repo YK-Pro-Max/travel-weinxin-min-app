@@ -1,0 +1,65 @@
+<view class="audit-page">
+  <!-- 状态筛选 -->
+  <view class="filter-bar">
+    <view class="filter-item {{statusFilter === '' ? 'active' : ''}}" data-status="" bindtap="onFilterTap">全部</view>
+    <view class="filter-item {{statusFilter === '1' ? 'active' : ''}}" data-status="1" bindtap="onFilterTap">审核中</view>
+    <view class="filter-item {{statusFilter === '2' ? 'active' : ''}}" data-status="2" bindtap="onFilterTap">已通过</view>
+    <view class="filter-item {{statusFilter === '3' ? 'active' : ''}}" data-status="3" bindtap="onFilterTap">已拒绝</view>
+  </view>
+
+  <!-- 无管理员登录态 -->
+  <empty-state wx:if="{{noAuth}}" icon="🔒" title="需要管理员权限" desc="请先以管理员身份登录后再使用审核功能" fullscreen="{{true}}" buttonText="去登录" bind:buttonTap="goAdminLogin" />
+
+  <!-- 加载中 -->
+  <loading-state wx:elif="{{loading}}" fullscreen="{{true}}" text="加载中..." />
+
+  <!-- 空状态 -->
+  <empty-state wx:elif="{{!loading && list.length === 0}}" icon="📋" title="暂无审核任务" desc="当前筛选下没有需要审核的任务" fullscreen="{{true}}" />
+
+  <!-- 列表 -->
+  <view class="task-list" wx:else>
+    <view class="task-card" wx:for="{{list}}" wx:key="id" data-task="{{item}}" bindtap="clickCheckTask">
+      <view class="task-header">
+        <text class="task-title">{{item.taskTitle || '公益任务'}}</text>
+        <text class="task-status status-{{item.status}}">{{statusMap[item.status] || '未知'}}</text>
+      </view>
+      <view class="task-user" wx:if="{{item.nickname}}">提交人：{{item.nickname}}</view>
+      <view class="task-desc" wx:if="{{item.description}}">{{item.description}}</view>
+      <view class="task-images" wx:if="{{item.images && item.images.length > 0}}">
+        <image class="task-image" wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" src="{{img}}" mode="aspectFill" lazy-load="{{true}}" />
+      </view>
+      <view class="task-time">提交时间：{{item.created_at || ''}}</view>
+    </view>
+
+    <view class="load-more">
+      <text wx:if="{{loadingMore}}">加载中...</text>
+      <text wx:elif="{{hasMore}}" bindtap="onLoadMore">加载更多</text>
+      <text wx:else>没有更多了</text>
+    </view>
+  </view>
+
+  <!-- 审核弹窗 -->
+  <view class="modal-overlay" wx:if="{{showReviewModal}}" bindtap="closeReviewModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">审核任务</view>
+      <view class="modal-body">
+        <text class="modal-label">任务：{{currentTask.taskTitle || '公益任务'}}</text>
+        <textarea
+          wx:if="{{currentTask.status === 1}}"
+          class="reject-input"
+          placeholder="拒绝原因（拒绝时必填）"
+          value="{{rejectReason}}"
+          bindinput="onRejectReasonInput"
+        />
+      </view>
+      <view class="modal-footer" wx:if="{{currentTask.status === 1}}">
+        <button class="btn btn-cancel" bindtap="closeReviewModal">取消</button>
+        <button class="btn btn-reject" data-status="3" bindtap="onReview">拒绝</button>
+        <button class="btn btn-approve" data-status="2" bindtap="onReview">通过</button>
+      </view>
+      <view class="modal-footer" wx:else>
+        <button class="btn btn-cancel" bindtap="closeReviewModal">关闭</button>
+      </view>
+    </view>
+  </view>
+</view>

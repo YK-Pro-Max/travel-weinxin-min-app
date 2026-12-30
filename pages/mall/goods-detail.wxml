@@ -1,0 +1,72 @@
+<view class="container">
+  <!-- 商品图片展示 -->
+  <view class="goods-images">
+    <image class="goods-image" src="{{goods.image}}" mode="aspectFill"></image>
+  </view>
+  
+  <!-- 商品基本信息 -->
+  <view class="goods-info-section">
+    <!-- 商品名称和价格 -->
+    <view class="goods-title-section">
+      <view class="goods-name">{{goods.name}}</view>
+      <view class="goods-price">
+        <block wx:if="{{goods.type === 'points'}}">
+          <text class="price-value">{{goods.points_price}}</text>
+          <text class="points-info">积分</text>
+        </block>
+        <block wx:else>
+          <text class="price-symbol">¥</text>
+          <text class="price-value">{{goods.price}}</text>
+        </block>
+        <text class="original-price" wx:if="{{goods.original_price > 0}}">原价: ¥{{goods.original_price}}</text>
+      </view>
+    </view>
+
+    <!-- 商品描述 -->
+    <view class="goods-desc">
+      {{goods.description}}
+    </view>
+    
+    <!-- 商品分类标签 -->
+    <view class="goods-tags">
+      <view class="tag-item">
+        <text class="tag-label">商品分类:</text>
+        <text class="tag-value">{{categoryText}}</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 商品详情内容 -->
+  <view class="goods-detail-section">
+    <view class="section-title">商品详情</view>
+    <view class="detail-content">
+      <!-- 模拟商品详情图片 -->
+      <image class="detail-image" src="{{goods.image}}" mode="aspectFit"></image>
+      <view class="detail-text">
+        <p>这是{{goods.name}}的详细介绍。</p>
+        <p>商品特点：</p>
+        <ul>
+          <li>高品质材料制作</li>
+          <li>精美设计，独特风格</li>
+          <li>官方正品，品质保证</li>
+          <li>快速配送，贴心服务</li>
+        </ul>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="bar-left">
+      <view class="bar-item" bindtap="onCartTap">
+        <text class="bar-icon">🛒</text>
+        <text class="bar-text">购物车</text>
+        <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
+      </view>
+    </view>
+    <view class="bar-right">
+      <view class="buy-btn" bindtap="onBuyTap">{{goods.type === 'points' ? '积分兑换' : '立即购买'}}</view>
+      <view class="add-cart-btn" bindtap="onAddCartTap" wx:if="{{goods.type !== 'points'}}">加入购物车</view>
+    </view>
+  </view>
+</view>

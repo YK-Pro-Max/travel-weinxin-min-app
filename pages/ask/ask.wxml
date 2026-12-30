@@ -1,0 +1,186 @@
+<view class="page">
+  <!-- ============ 首页模式 ============ -->
+  <block wx:if="{{mode === 'home'}}">
+    <!-- 品牌横幅 -->
+    <view class="hero-banner">
+      <view class="hero-title">让 AI 为你规划完美旅程</view>
+      <view class="hero-sub">输入基本信息，AI 智能规划路线、景点、美食、住宿</view>
+      <view class="hero-deco">
+        <text class="hero-emoji">🧭</text>
+      </view>
+    </view>
+
+    <!-- 随便问问 快捷提问条 -->
+    <view class="quick-ask">
+      <view class="quick-ask-bar">
+        <view class="quick-ask-input-wrap">
+          <input
+            class="quick-ask-input"
+            placeholder="随便问问：签证、美食、天气、路线…"
+            value="{{homeAsk}}"
+            bindinput="onHomeAskInput"
+            confirm-type="send"
+            bindconfirm="onHomeAskSend"
+          />
+        </view>
+        <view class="quick-ask-btn" bindtap="onHomeAskSend">提问</view>
+      </view>
+    </view>
+
+    <!-- 三大模式入口 -->
+    <view class="mode-cards">
+      <view class="mode-card mode-guide" bindtap="onGuideTap">
+        <text class="mode-emoji">📖</text>
+        <view class="mode-info">
+          <view class="mode-title">AI 旅行攻略</view>
+          <view class="mode-desc">目的地 + 天数 + 预算，生成每日详细攻略</view>
+        </view>
+        <text class="mode-arrow">›</text>
+      </view>
+      <view class="mode-card mode-plan" bindtap="onPlanTap">
+        <text class="mode-emoji">🗓️</text>
+        <view class="mode-info">
+          <view class="mode-title">AI 行程规划</view>
+          <view class="mode-desc">按天按小时排好的行程时间轴，可微调</view>
+        </view>
+        <text class="mode-arrow">›</text>
+      </view>
+      <view class="mode-card mode-qa" bindtap="onChatTap">
+        <text class="mode-emoji">💬</text>
+        <view class="mode-info">
+          <view class="mode-title">随便问问</view>
+          <view class="mode-desc">签证、美食、天气…旅行问题有问必答</view>
+        </view>
+        <text class="mode-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 热门示例 -->
+    <view class="section" wx:if="{{hasToken}}">
+      <view class="section-title">🔥 大家都在问</view>
+      <view class="example-chips">
+        <view
+          class="example-chip"
+          wx:for="{{quickExamples}}"
+          wx:key="*this"
+          bindtap="onExampleTap"
+          data-q="{{item}}"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <!-- 最近行程 -->
+    <view class="section" wx:if="{{hasToken}}">
+      <view class="section-head">
+        <view class="section-title">🗂️ 我的行程</view>
+        <view class="section-more" bindtap="onAllPlansTap" wx:if="{{recentPlans.length > 0}}">查看全部 ›</view>
+      </view>
+
+      <view class="empty-tip" wx:if="{{recentPlans.length === 0}}">
+        还没有保存的行程，点击上方卡片开始规划吧～
+      </view>
+
+      <view
+        class="recent-item"
+        wx:for="{{recentPlans}}"
+        wx:key="id"
+        bindtap="onRecentPlanTap"
+        data-item="{{item}}"
+      >
+        <view class="recent-tag {{item.type === 'plan' ? 'tag-plan' : 'tag-guide'}}">{{item.type === 'plan' ? '行程' : '攻略'}}</view>
+        <view class="recent-info">
+          <view class="recent-title">{{item.title}}</view>
+          <view class="recent-meta">{{item.destination}} · {{item.days}}天{{item.budget ? ' · ' + item.budget : ''}}</view>
+        </view>
+        <text class="mode-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 未登录提示 -->
+    <view class="login-tip" wx:if="{{!hasToken}}">
+      <view class="login-tip-text">登录后即可使用 AI 旅行助手</view>
+      <view class="login-btn" bindtap="onLoginTap">立即登录体验</view>
+    </view>
+  </block>
+
+  <!-- ============ 聊天模式 ============ -->
+  <block wx:else>
+    <view class="chat-header">
+      <view class="chat-back" bindtap="onBackHome">‹ 返回</view>
+      <view class="chat-title">先行 · 旅行助手</view>
+      <view class="chat-clear" bindtap="onClearChat" wx:if="{{messages.length > 1}}">清空</view>
+    </view>
+
+    <scroll-view
+      class="chat-scroll"
+      scroll-y
+      scroll-into-view="{{scrollIntoView}}"
+      scroll-with-animation
+    >
+      <view class="chat-list">
+        <!-- 分类快捷提问 -->
+        <view class="topic-chips">
+          <text
+            class="topic-chip"
+            wx:for="{{topicChips}}"
+            wx:key="*this"
+            bindtap="onTopicTap"
+            data-t="{{item}}"
+          >{{item}}</text>
+        </view>
+
+        <view
+          class="msg-row {{item.role === 'user' ? 'msg-row-user' : 'msg-row-ai'}}"
+          wx:for="{{messages}}"
+          wx:key="id"
+          id="msg-{{item.id}}"
+        >
+          <view class="avatar {{item.role === 'user' ? 'avatar-user' : 'avatar-ai'}}">
+            {{item.role === 'user' ? '我' : 'AI'}}
+          </view>
+          <view class="bubble-wrap">
+            <rich-text
+              class="bubble {{item.role === 'user' ? 'bubble-user' : 'bubble-ai'}} {{item.isError ? 'bubble-error' : ''}}"
+              nodes="{{item.html}}"
+              wx:if="{{!item.isError}}"
+              bindlongpress="onCopyMsg"
+              bindtap="onEditMsg"
+              data-role="{{item.role}}"
+              data-content="{{item.content}}"
+            ></rich-text>
+            <view
+              class="bubble bubble-ai bubble-error-retry"
+              wx:if="{{item.isError}}"
+              bindtap="onRetryTap"
+            >{{item.content}} ·点击重试</view>
+          </view>
+        </view>
+
+        <view class="typing-tip" wx:if="{{sending}}">
+          <view class="avatar avatar-ai">AI</view>
+          <view class="bubble bubble-ai typing">
+            <view class="dot"></view><view class="dot"></view><view class="dot"></view>
+          </view>
+        </view>
+      </view>
+      <view class="chat-bottom-space"></view>
+    </scroll-view>
+
+    <view class="input-bar">
+      <view class="chat-input-wrap {{inputFocus ? 'input-focus' : ''}}">
+        <input
+          class="chat-input"
+          placeholder="{{inputPlaceholder}}"
+          value="{{inputValue}}"
+          focus="{{inputFocus}}"
+          bindinput="onInput"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+          confirm-type="send"
+          bindconfirm="onSend"
+        />
+      </view>
+      <view class="send-btn {{sending ? 'send-btn-stop' : ''}}" bindtap="onSendTap">{{sending ? '停止' : '发送'}}</view>
+    </view>
+  </block>
+</view>

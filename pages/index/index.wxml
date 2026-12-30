@@ -1,0 +1,289 @@
+<scroll-view
+  class="index-container"
+  scroll-y="true"
+  enhanced="true"
+  show-scrollbar="false"
+  bindscrolltolower="onLoadMore"
+  lower-threshold="200"
+  refresher-enabled="true"
+  refresher-threshold="80"
+  refresher-default-style="black"
+  refresher-background="#F5F6F5"
+  refresher-triggered="{{refreshing}}"
+  bindrefresherrefresh="onRefresh"
+  bindrefresherrestore="onRefreshRestore"
+  bindrefresherabort="onRefreshAbort"
+>
+  <!-- 错误提示 -->
+  <view class="error-toast" wx:if="{{showError}}">
+    <text>{{errorMessage}}</text>
+  </view>
+
+  <!-- 顶部：定位 + 搜索框（携程社区式） -->
+  <view class="header">
+    <view class="location" bindtap="onLocationTap">
+      <text class="location-text">{{locationName}}</text>
+      <text class="location-arrow">▾</text>
+    </view>
+    <view class="search-box" bindtap="onSearchBoxTap">
+      <text class="search-icon">🔍</text>
+      <text class="search-placeholder">目的地/景点/话题...</text>
+    </view>
+    <image
+      class="header-avatar"
+      src="{{myAvatar}}"
+      mode="aspectFill"
+      bindtap="onAvatarTap"
+      wx:if="{{myAvatar}}"
+    ></image>
+    <view class="header-avatar avatar-fallback" wx:else bindtap="onAvatarTap">👤</view>
+  </view>
+
+  <!-- 频道 Tab：关注 / 发现 / 话题频道 -->
+  <view class="tabs-wrap">
+    <scroll-view class="tabs-scroll" scroll-x enhanced show-scrollbar="false" scroll-into-view="tab-{{activeTab}}">
+      <view class="tabs-inner">
+        <view
+          class="tab-item {{activeTab === index ? 'active' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="key"
+          id="tab-{{index}}"
+          bindtap="onTabTap"
+          data-index="{{index}}"
+        >
+          <text class="tab-name">{{item.name}}</text>
+          <view class="tab-line" wx:if="{{activeTab === index}}"></view>
+        </view>
+      </view>
+    </scroll-view>
+    <!-- 山水装饰分隔（对标携程社区 header 下水墨留白） -->
+    <view class="tabs-deco"></view>
+  </view>
+
+  <!-- 公益任务轮播（所有 Tab 展示） -->
+  <view class="charity-section" wx:if="{{charityTasks && charityTasks.length > 0}}">
+    <view class="section-header">
+      <view class="section-title">
+        <view class="title-icon-wrapper charity-title-icon">
+          <text class="section-icon">🌱</text>
+        </view>
+        <text class="section-label">公益任务</text>
+        <view class="charity-badge">{{charityTasks.length}}个</view>
+      </view>
+      <view class="section-more" bindtap="onViewAllCharityTasks">
+        <text class="more-text">全部</text>
+        <text class="more-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="charity-swiper-wrap">
+      <swiper
+        class="charity-swiper"
+        indicator-dots="{{false}}"
+        autoplay="{{true}}"
+        interval="{{4000}}"
+        duration="{{500}}"
+        circular="{{true}}"
+        current="{{charityIndex}}"
+        bindchange="onCharitySwiperChange"
+        display-multiple-items="{{1}}"
+        previous-margin="40rpx"
+        next-margin="40rpx"
+      >
+        <swiper-item wx:for="{{charityTasks}}" wx:key="id" class="charity-swiper-item">
+          <view class="charity-card" bindtap="onCharityTaskTap" data-task="{{item}}"
+                style="background: linear-gradient(135deg, {{item.color || '#4CAF50'}}18, {{item.color || '#4CAF50'}}06); border-left: 6rpx solid {{item.color || '#4CAF50'}};">
+            <view class="charity-tag" style="background: {{item.tag_color || '#FF6B6B'}};" wx:if="{{item.tag}}">
+              {{item.tag}}
+            </view>
+
+            <view class="charity-card-header">
+              <view class="charity-icon-wrap" style="background: {{item.color || '#4CAF50'}}20;">
+                <text class="charity-icon">{{item.icon || '🌱'}}</text>
+              </view>
+              <view class="charity-title-wrap">
+                <text class="charity-title">{{item.title}}</text>
+                <text class="charity-subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
+              </view>
+            </view>
+
+            <text class="charity-desc">{{item.description}}</text>
+
+            <view class="charity-card-footer">
+              <view class="charity-meta">
+                <text class="charity-meta-item">⭐ {{item.reward}}积分</text>
+                <text class="charity-meta-item">👥 {{item.current_participants || 0}}/{{item.max_participants || 100}}</text>
+                <text class="charity-meta-item" wx:if="{{item.end_time}}">⏰ {{item.end_time}}</text>
+              </view>
+              <view class="charity-action" style="color: {{item.color || '#4CAF50'}};">
+                参与任务 ›
+              </view>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+
+      <view class="charity-indicators">
+        <view
+          wx:for="{{charityTasks}}"
+          wx:key="id"
+          class="charity-dot {{charityIndex === index ? 'active' : ''}}"
+          style="{{charityIndex === index ? 'background:' + (item.color || '#4CAF50') : ''}}"
+        ></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 精选内容区块头：社区流能力入口（内容推荐排序 + 篇数概览） ===== -->
+  <view class="featured-header">
+    <view class="featured-title">
+      <view class="title-icon-wrapper featured-title-icon">
+        <text class="section-icon">✨</text>
+      </view>
+      <text class="section-label">精选内容</text>
+      <view class="featured-count" wx:if="{{feedTotal > 0}}">{{feedTotal}}篇</view>
+    </view>
+    <!-- 内容推荐排序胶囊 -->
+    <view class="sort-pills">
+      <view
+        class="sort-pill {{feedSort === 'hot' ? 'active' : ''}}"
+        bindtap="onSortTap"
+        data-sort="hot"
+      >推荐</view>
+      <view
+        class="sort-pill {{feedSort === 'new' ? 'active' : ''}}"
+        bindtap="onSortTap"
+        data-sort="new"
+      >最新</view>
+    </view>
+  </view>
+
+  <!-- ===== 关注 Tab 未登录 ===== -->
+  <view class="feed-empty" wx:if="{{currentTabKey === 'follow' && !isLoggedIn}}">
+    <text class="empty-emoji">🐬</text>
+    <text class="empty-title">登录后查看关注的旅拍</text>
+    <text class="empty-desc">关注感兴趣的人，第一时间看到TA的新笔记</text>
+    <view class="empty-btn" bindtap="onGoLogin">去登录</view>
+  </view>
+
+  <!-- ===== 列表骨架 ===== -->
+  <view class="waterfall-container" wx:if="{{feedLoading && !hasAnyItems}}">
+    <loading-state type="skeleton" skeleton-count="{{4}}"></loading-state>
+  </view>
+
+  <!-- ===== 瀑布流 feed ===== -->
+  <block wx:if="{{!feedLoading || hasAnyItems}}">
+    <view class="waterfall-container" wx:if="{{leftColumnItems.length > 0 || rightColumnItems.length > 0}}">
+      <view class="waterfall-row">
+        <!-- 左列 -->
+        <view class="waterfall-column">
+          <view class="waterfall-card" wx:for="{{leftColumnItems}}" wx:key="id" bindtap="onContentTap" data-id="{{item.id}}">
+            <view class="wf-media-wrap">
+              <image class="wf-cover-image" src="{{item.coverImage}}" mode="widthFix" lazy-load="true" wx:if="{{item.coverImage}}"></image>
+              <view class="wf-cover-fallback" wx:else><text class="wf-fallback-icon">🎬</text></view>
+              <view class="wf-video-mask" wx:if="{{item.type === 'video'}}">
+                <view class="wf-play-icon-wrap"><text class="wf-play-icon">▶</text></view>
+                <text class="wf-duration" wx:if="{{item.duration}}">{{item.duration}}</text>
+              </view>
+              <view class="wf-multi-badge" wx:if="{{item.imageCount > 1}}">
+                <text class="wf-multi-icon">📷</text>
+                <text class="wf-multi-count">{{item.imageCount}}</text>
+              </view>
+            </view>
+            <text class="wf-title">{{item.title}}</text>
+            <view class="wf-user-row">
+              <view class="wf-user-left">
+                <image class="wf-avatar" src="{{item.user.avatar}}" mode="aspectFill" lazy-load="{{true}}" wx:if="{{item.user.avatar}}"></image>
+                <view class="wf-avatar avatar-fallback" wx:else>{{item.avatarChar}}</view>
+                <text class="wf-username">{{item.user.username}}</text>
+              </view>
+              <view class="wf-stats">
+                <view class="wf-stat" catchtap="onLikeTap" data-id="{{item.id}}">
+                  <text class="wf-like-icon">{{item.isLiked ? '❤️' : '🤍'}}</text>
+                  <text class="wf-like-count" wx:if="{{item.likes > 0}}">{{item.formattedLikes}}</text>
+                </view>
+                <view class="wf-stat">
+                  <text class="wf-comment-icon">💬</text>
+                  <text class="wf-like-count" wx:if="{{item.comments > 0}}">{{item.formattedComments}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <!-- 右列 -->
+        <view class="waterfall-column">
+          <view class="waterfall-card" wx:for="{{rightColumnItems}}" wx:key="id" bindtap="onContentTap" data-id="{{item.id}}">
+            <view class="wf-media-wrap">
+              <image class="wf-cover-image" src="{{item.coverImage}}" mode="widthFix" lazy-load="true" wx:if="{{item.coverImage}}"></image>
+              <view class="wf-cover-fallback" wx:else><text class="wf-fallback-icon">🎬</text></view>
+              <view class="wf-video-mask" wx:if="{{item.type === 'video'}}">
+                <view class="wf-play-icon-wrap"><text class="wf-play-icon">▶</text></view>
+                <text class="wf-duration" wx:if="{{item.duration}}">{{item.duration}}</text>
+              </view>
+              <view class="wf-multi-badge" wx:if="{{item.imageCount > 1}}">
+                <text class="wf-multi-icon">📷</text>
+                <text class="wf-multi-count">{{item.imageCount}}</text>
+              </view>
+            </view>
+            <text class="wf-title">{{item.title}}</text>
+            <view class="wf-user-row">
+              <view class="wf-user-left">
+                <image class="wf-avatar" src="{{item.user.avatar}}" mode="aspectFill" lazy-load="{{true}}" wx:if="{{item.user.avatar}}"></image>
+                <view class="wf-avatar avatar-fallback" wx:else>{{item.avatarChar}}</view>
+                <text class="wf-username">{{item.user.username}}</text>
+              </view>
+              <view class="wf-stats">
+                <view class="wf-stat" catchtap="onLikeTap" data-id="{{item.id}}">
+                  <text class="wf-like-icon">{{item.isLiked ? '❤️' : '🤍'}}</text>
+                  <text class="wf-like-count" wx:if="{{item.likes > 0}}">{{item.formattedLikes}}</text>
+                </view>
+                <view class="wf-stat">
+                  <text class="wf-comment-icon">💬</text>
+                  <text class="wf-like-count" wx:if="{{item.comments > 0}}">{{item.formattedComments}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 空状态（有登录/已加载但无数据） ===== -->
+    <view class="feed-empty" wx:if="{{!feedLoading && !hasAnyItems && !(currentTabKey === 'follow' && !isLoggedIn)}}">
+      <text class="empty-emoji">🐬</text>
+      <text class="empty-title">暂时没有更多旅拍了</text>
+      <text class="empty-desc">稍后再来看看吧~</text>
+      <view class="empty-btn" wx:if="{{currentTabKey === 'follow'}}" bindtap="onTabTap" data-index="1">去发现逛逛</view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{items.length > 0}}">
+      <view class="load-divider">
+        <view class="divider-line"></view>
+        <text class="load-text" wx:if="{{!loadMoreLoading && hasMore}}">上拉加载更多</text>
+        <view class="loading-spinner" wx:if="{{loadMoreLoading}}">
+          <view class="spinner-dot"></view>
+          <view class="spinner-dot"></view>
+          <view class="spinner-dot"></view>
+        </view>
+        <text class="load-text" wx:if="{{!hasMore && !loadMoreLoading}}">— 没有更多内容了 —</text>
+        <view class="divider-line"></view>
+      </view>
+    </view>
+  </block>
+
+  <view class="fab-placeholder"></view>
+  <view class="bottom-safe-area"></view>
+</scroll-view>
+
+<!-- 发布悬浮按钮（发布送积分） -->
+<view class="publish-fab" wx:if="{{showFab}}">
+  <view class="fab-bubble" wx:if="{{!bubbleClosed}}" bindtap="onCloseBubble">
+    <text>发布送积分</text>
+    <text class="bubble-close">✕</text>
+  </view>
+  <view class="fab-btn" bindtap="onPublishTap">
+    <text class="fab-camera-icon">📷</text>
+    <text class="fab-plus">＋</text>
+  </view>
+</view>

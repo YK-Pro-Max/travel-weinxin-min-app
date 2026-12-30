@@ -1,0 +1,114 @@
+<!-- settings.wxml -->
+<view class="container">
+  <view class="header">
+    <text class="title">设置</text>
+  </view>
+  
+  <!-- 账户设置 -->
+  <view class="section">
+    <text class="section-title">账户设置</text>
+    <view class="setting-item" bindtap="navigateToProfile">
+      <text class="item-icon">👤</text>
+      <text class="item-text">个人信息</text>
+      <text class="item-arrow">›</text>
+    </view>
+
+    <view class="setting-item" bindtap="onSecurityCenter">
+      <text class="item-icon">🛡️</text>
+      <text class="item-text">安全中心</text>
+      <text class="item-arrow">›</text>
+    </view>
+
+    <view class="setting-item danger-item {{loggingOut ? 'item-disabled' : ''}}" bindtap="onLogout" aria-label="退出登录">
+      <text class="item-icon">🔒</text>
+      <text class="item-text">退出登录</text>
+      <text class="item-arrow">›</text>
+    </view>
+
+    <view class="setting-item danger-item" bindtap="onDeleteAccount" aria-label="注销账户">
+      <text class="item-icon">⚠️</text>
+      <text class="item-text">注销账户</text>
+      <text class="item-arrow">›</text>
+    </view>
+  </view>
+  
+  <!-- 隐私设置 -->
+  <view class="section">
+    <text class="section-title">隐私设置</text>
+    <view class="setting-item" bindtap="onPrivacySetting">
+      <text class="item-icon">👁️</text>
+      <text class="item-text">隐私权限</text>
+      <text class="item-arrow">›</text>
+    </view>
+    <view class="setting-item" bindtap="onClearCache">
+      <text class="item-icon">🗑️</text>
+      <text class="item-text">清除缓存</text>
+      <text class="item-value">{{cacheSize}}MB</text>
+      <text class="item-arrow">›</text>
+    </view>
+  </view>
+  
+  <!-- 通知设置 -->
+  <view class="section">
+    <text class="section-title">通知设置</text>
+    <view class="setting-item">
+      <text class="item-icon">🔔</text>
+      <text class="item-text">消息通知</text>
+      <switch class="item-switch" checked="{{notificationsEnabled}}" bindchange="onNotificationsChange"></switch>
+    </view>
+    <view class="setting-item">
+      <text class="item-icon">📣</text>
+      <text class="item-text">系统通知</text>
+      <switch class="item-switch" checked="{{systemNotificationsEnabled}}" bindchange="onSystemNotificationsChange"></switch>
+    </view>
+  </view>
+  
+  <!-- 关于 -->
+  <view class="section">
+    <text class="section-title">关于</text>
+    <view class="setting-item" bindtap="onAboutUs">
+      <text class="item-icon">ℹ️</text>
+      <text class="item-text">关于智旅先锋</text>
+      <text class="item-arrow">›</text>
+    </view>
+    <view class="setting-item" bindtap="onVersionInfo">
+      <text class="item-icon">📱</text>
+      <text class="item-text">版本信息</text>
+      <text class="item-value">v1.0.0</text>
+      <text class="item-arrow">›</text>
+    </view>
+    <view class="setting-item" bindtap="onFeedback">
+      <text class="item-icon">💬</text>
+      <text class="item-text">意见反馈</text>
+      <text class="item-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 注销账户确认弹窗 -->
+  <view class="forgot-modal" wx:if="{{deleteModalVisible}}" catchtouchmove="preventTouchMove">
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">确认注销账户</text>
+        <view class="modal-close" bindtap="onCancelDelete"><text>✕</text></view>
+      </view>
+
+      <view class="delete-warning">
+        <text class="delete-warning-title">注销后以下数据将被永久删除，不可恢复：</text>
+        <text class="delete-warning-item">· 账户信息与学生认证资料</text>
+        <text class="delete-warning-item">· 搭子组队记录与契约</text>
+        <text class="delete-warning-item">· 积分、笔记与全部个人数据</text>
+      </view>
+
+      <view class="form-group">
+        <text class="label">请输入"注销"以确认操作</text>
+        <input class="input" value="{{confirmText}}" placeholder='请输入"注销"'
+          bindinput="onConfirmDeleteInput" disabled="{{deleting}}" />
+      </view>
+
+      <button class="login-btn danger-btn" disabled="{{confirmText !== '注销' || deleting}}"
+        bindtap="onConfirmDelete">确认注销</button>
+      <button class="login-btn cancel-btn" bindtap="onCancelDelete">取消</button>
+    </view>
+  </view>
+
+</view>

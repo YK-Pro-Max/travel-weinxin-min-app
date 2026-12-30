@@ -1,0 +1,378 @@
+<!-- pages/content-detail/index.wxml -->
+<!-- 笔记详情页 - 小红书风格（视频笔记为沉浸模式：点击即播/上滑切换/评论抽屉） -->
+
+<view class="detail-container {{isPageReady ? 'ready' : ''}} {{isVideoMode && content ? 'video-mode' : ''}}">
+  <!-- 顶部导航栏 -->
+  <view class="detail-header {{scrollTop > 20 ? 'scrolled' : ''}}">
+    <view class="header-left" bindtap="goBack">
+      <text class="back-icon">‹</text>
+    </view>
+    <text class="header-title">笔记详情</text>
+    <view class="header-right">
+      <view class="header-action-btn" bindtap="onShare">
+        <text class="header-action-icon">↗️</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 视频沉浸模式 ==================== -->
+  <block wx:if="{{isVideoMode && content}}">
+    <!-- 视频舞台：轻点播放/暂停，上滑切换下一个，下拉回到上一个 -->
+    <view
+      class="video-stage"
+      catchtouchstart="onStageTouchStart"
+      catchtouchmove="noop"
+      catchtouchend="onStageTouchEnd"
+    >
+      <video
+        id="mainVideo"
+        class="stage-video"
+        src="{{content.videoUrl}}"
+        poster="{{content.videoCover}}"
+        autoplay="{{videoAutoplay}}"
+        initial-time="{{videoInitialTime}}"
+        controls="{{false}}"
+        show-center-play-btn="{{false}}"
+        show-play-btn="{{false}}"
+        enable-play-gesture="{{false}}"
+        object-fit="contain"
+        bindplay="onVideoPlay"
+        bindpause="onVideoPause"
+        bindended="onVideoEnded"
+        bindtimeupdate="onVideoTimeUpdate"
+        bindwaiting="onVideoWaiting"
+        bindplaying="onVideoPlaying"
+        bindprogress="onVideoProgress"
+        binderror="onVideoError"
+      ></video>
+
+      <!-- 暂停态：中央播放按钮（点击任意区域立即播放） -->
+      <view class="stage-paused-mask" wx:if="{{!isPlaying && !videoBuffering && !videoSwitching}}">
+        <view class="stage-play-btn">
+          <text class="stage-play-icon">▶</text>
+        </view>
+      </view>
+
+      <!-- 切换加载遮罩：暗幕淡入 + 双环spinner + 动态省略号 + 缓冲进度条（退出平滑淡出） -->
+      <view class="stage-switching {{videoSwitching ? 'show' : ''}}">
+        <view class="stage-switching-box">
+          <view class="stage-spinner"></view>
+          <view class="stage-loading-text">
+            <text>视频加载中</text>
+            <text class="loading-dot d1">.</text>
+            <text class="loading-dot d2">.</text>
+            <text class="loading-dot d3">.</text>
+          </view>
+          <view class="stage-progress">
+            <view class="stage-progress-bar" style="width: {{bufferPercent}}%"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 播放中缓冲：轻量小spinner（无暗幕，不打断观看） -->
+      <view class="stage-buffering" wx:if="{{videoBuffering && !videoSwitching}}">
+        <view class="stage-spinner-mini"></view>
+      </view>
+
+      <!-- 序号指示 -->
+      <view class="stage-seq" wx:if="{{videoTotal > 1}}">
+        <text>{{videoSeq}}/{{videoTotal}}</text>
+      </view>
+
+      <!-- 切换手势提示 -->
+      <view class="stage-swipe-hint" wx:if="{{videoTotal > 1 && !isPlaying}}">
+        <text>上滑看下一个 · 下拉看上一个</text>
+      </view>
+    </view>
+
+    <!-- 笔记信息区：上滑展开完整评论区 -->
+    <scroll-view
+      class="note-panel"
+      scroll-y
+      show-scrollbar="{{false}}"
+      bindscroll="onNoteScroll"
+      bindtouchstart="onNoteTouchStart"
+      bindtouchend="onNoteTouchEnd"
+    >
+      <!-- 发布者信息 -->
+      <view class="user-section">
+        <image class="user-avatar" src="{{content.user.avatar}}" mode="aspectFill" lazy-load></image>
+        <view class="user-info">
+          <text class="user-name">{{content.user.username}}</text>
+          <view class="user-meta">
+            <text class="post-time">{{content.postTime}}</text>
+          </view>
+        </view>
+        <view
+          class="follow-btn {{isFollowed ? 'followed' : ''}}"
+          catchtap="onFollow"
+          data-id="{{content.user.id}}"
+        >
+          <text class="follow-text">{{isFollowed ? '已关注' : '关注'}}</text>
+        </view>
+      </view>
+
+      <text class="content-title">{{content.title}}</text>
+      <text class="content-description">{{content.description}}</text>
+
+      <view class="tags-section" wx:if="{{content.tags.length > 0}}">
+        <text class="tag-item" wx:for="{{content.tags}}" wx:key="index">#{{item}}</text>
+      </view>
+
+      <!-- 互动操作栏 -->
+      <view class="actions-section">
+        <view class="action-item" catchtap="onLike">
+          <text class="action-emoji {{content.isLiked ? 'liked' : ''}}">{{content.isLiked ? '❤️' : '🤍'}}</text>
+          <text class="action-count">{{content.likesDisplay || content.likes}}</text>
+        </view>
+        <view class="action-item" catchtap="onComment">
+          <text class="action-emoji">💬</text>
+          <text class="action-count">{{content.commentsDisplay || content.comments}}</text>
+        </view>
+        <view class="action-item" catchtap="onCollect">
+          <text class="action-emoji {{content.isCollected ? 'collected' : ''}}">{{content.isCollected ? '⭐' : '☆'}}</text>
+          <text class="action-count">{{content.collectsDisplay || content.collects}}</text>
+        </view>
+        <view class="action-item" catchtap="onShare">
+          <text class="action-emoji">↗️</text>
+        </view>
+      </view>
+
+      <!-- 评论区展开入口：点击/上滑手势均可展开 -->
+      <view class="comments-entry" bindtap="openCommentDrawer">
+        <text class="comments-entry-arrow">↑</text>
+        <text class="comments-entry-text">展开评论 {{content.comments > 0 ? content.comments : ''}}条 · 上滑或点击查看</text>
+      </view>
+    </scroll-view>
+
+    <!-- 评论抽屉遮罩 -->
+    <view
+      class="drawer-mask {{drawerOpen ? 'show' : ''}}"
+      bindtap="closeCommentDrawer"
+      catchtouchmove="noop"
+    ></view>
+
+    <!-- 评论抽屉：平滑展开/收起，顶部下拉关闭 -->
+    <view class="comment-drawer {{drawerOpen ? 'open' : ''}}">
+      <view
+        class="drawer-header"
+        catchtouchstart="onDrawerTouchStart"
+        catchtouchmove="noop"
+        catchtouchend="onDrawerTouchEnd"
+      >
+        <view class="drawer-handle-bar"></view>
+        <text class="drawer-title">全部评论 {{content.comments}}</text>
+        <view class="drawer-close" catchtap="closeCommentDrawer">
+          <text class="drawer-close-icon">✕</text>
+        </view>
+      </view>
+
+      <scroll-view class="drawer-list" scroll-y show-scrollbar="{{false}}">
+        <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+          <image class="comment-avatar" src="{{item.user.avatar}}" mode="aspectFill" lazy-load></image>
+          <view class="comment-content">
+            <view class="comment-header">
+              <text class="comment-author">{{item.user.username}}</text>
+              <text class="comment-time">{{item.time}}</text>
+            </view>
+            <text class="comment-text">{{item.content}}</text>
+            <view class="comment-actions">
+              <view class="comment-action" catchtap="onCommentLike" data-id="{{item.id}}">
+                <text class="comment-action-emoji">{{item.isLiked ? '❤️' : '🤍'}}</text>
+                <text class="comment-action-count" wx:if="{{item.likes > 0}}">{{item.likes}}</text>
+              </view>
+              <view class="comment-action" catchtap="onReply" data-id="{{item.id}}">
+                <text class="comment-action-text">回复</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="no-comments" wx:if="{{comments.length === 0}}">
+          <text class="no-comments-text">💬 暂无评论，快来发表第一条评论吧~</text>
+        </view>
+      </scroll-view>
+
+      <!-- 抽屉内评论输入栏 -->
+      <view class="drawer-input-bar">
+        <input
+          class="comment-input"
+          placeholder="写下你的评论..."
+          placeholder-class="comment-input-placeholder"
+          value="{{commentInput}}"
+          focus="{{inputBarFocus}}"
+          bindinput="onCommentInput"
+          confirm-type="send"
+          bindconfirm="onSendComment"
+          adjust-position="{{true}}"
+        />
+        <view class="send-btn {{sendBtnActive ? 'active' : ''}}" bindtap="onSendComment">
+          <text class="send-text">发送</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ==================== 图文/通用模式（可滚动内容区） ==================== -->
+  <scroll-view
+    wx:else
+    class="detail-content"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    bindscroll="onContentScroll"
+    scroll-with-animation
+  >
+    <!-- 正常内容 -->
+    <view class="content-wrapper" wx:if="{{content}}">
+      <!-- 发布者信息 -->
+      <view class="user-section">
+        <image 
+          class="user-avatar" 
+          src="{{content.user.avatar}}" 
+          mode="aspectFill"
+          lazy-load
+        ></image>
+        <view class="user-info">
+          <text class="user-name">{{content.user.username}}</text>
+          <view class="user-meta">
+            <text class="post-time">{{content.postTime}}</text>
+          </view>
+        </view>
+        <view 
+          class="follow-btn {{isFollowed ? 'followed' : ''}}" 
+          catchtap="onFollow" 
+          data-id="{{content.user.id}}"
+        >
+          <text class="follow-text">{{isFollowed ? '已关注' : '关注'}}</text>
+        </view>
+      </view>
+
+      <!-- 标题 -->
+      <text class="content-title">{{content.title}}</text>
+
+      <!-- 图片媒体区域 -->
+      <view class="media-section" wx:if="{{content.type === 'image' && content.images.length > 0}}">
+        <swiper
+          class="image-swiper"
+          current="{{currentImageIndex}}"
+          indicator-dots="{{content.images.length > 1}}"
+          indicator-color="rgba(255,255,255,0.4)"
+          indicator-active-color="#ffffff"
+          bindchange="onImageChange"
+          circular
+        >
+          <swiper-item wx:for="{{content.images}}" wx:key="index">
+            <image
+              class="swiper-image"
+              src="{{item}}"
+              mode="aspectFill"
+              lazy-load
+              bindtap="previewImage"
+              data-index="{{index}}"
+            ></image>
+          </swiper-item>
+        </swiper>
+        <view class="image-counter" wx:if="{{content.images.length > 1}}">
+          <text>{{currentImageIndex + 1}}/{{content.images.length}}</text>
+        </view>
+      </view>
+
+      <!-- 正文内容 -->
+      <text class="content-description">{{content.description}}</text>
+
+      <!-- 话题标签 -->
+      <view class="tags-section" wx:if="{{content.tags.length > 0}}">
+        <text class="tag-item" wx:for="{{content.tags}}" wx:key="index">#{{item}}</text>
+      </view>
+
+      <!-- 互动操作栏 -->
+      <view class="actions-section">
+        <view class="action-item" catchtap="onLike">
+          <text class="action-emoji {{content.isLiked ? 'liked' : ''}}">{{content.isLiked ? '❤️' : '🤍'}}</text>
+          <text class="action-count">{{content.likesDisplay || content.likes}}</text>
+        </view>
+        <view class="action-item" catchtap="onComment">
+          <text class="action-emoji">💬</text>
+          <text class="action-count">{{content.commentsDisplay || content.comments}}</text>
+        </view>
+        <view class="action-item" catchtap="onCollect">
+          <text class="action-emoji {{content.isCollected ? 'collected' : ''}}">{{content.isCollected ? '⭐' : '☆'}}</text>
+          <text class="action-count">{{content.collectsDisplay || content.collects}}</text>
+        </view>
+        <view class="action-item" catchtap="onShare">
+          <text class="action-emoji">↗️</text>
+        </view>
+      </view>
+
+      <!-- 评论列表 -->
+      <view class="comments-section">
+        <view class="comments-header">
+          <text class="comments-title">全部评论 {{content.comments}}</text>
+        </view>
+
+        <view class="comments-list">
+          <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+            <image 
+              class="comment-avatar" 
+              src="{{item.user.avatar}}" 
+              mode="aspectFill"
+              lazy-load
+            ></image>
+            <view class="comment-content">
+              <view class="comment-header">
+                <text class="comment-author">{{item.user.username}}</text>
+                <text class="comment-time">{{item.time}}</text>
+              </view>
+              <text class="comment-text">{{item.content}}</text>
+              <view class="comment-actions">
+                <view class="comment-action" catchtap="onCommentLike" data-id="{{item.id}}">
+                  <text class="comment-action-emoji">{{item.isLiked ? '❤️' : '🤍'}}</text>
+                  <text class="comment-action-count" wx:if="{{item.likes > 0}}">{{item.likes}}</text>
+                </view>
+                <view class="comment-action" catchtap="onReply" data-id="{{item.id}}">
+                  <text class="comment-action-text">回复</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 无评论时 -->
+        <view class="no-comments" wx:if="{{comments.length === 0}}">
+          <text class="no-comments-text">💬 暂无评论，快来发表第一条评论吧~</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 内容不存在时 -->
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">内容已删除或不存在</text>
+      <view class="go-home-btn" bindtap="goBack">
+        <text class="go-home-text">返回首页</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部评论输入栏（评论抽屉展开时隐藏，由抽屉内输入栏接管） -->
+  <view class="comment-input-bar" wx:if="{{!drawerOpen}}">
+    <input
+      class="comment-input"
+      placeholder="写下你的评论..."
+      placeholder-class="comment-input-placeholder"
+      value="{{commentInput}}"
+      focus="{{inputBarFocus}}"
+      bindinput="onCommentInput"
+      confirm-type="send"
+      bindconfirm="onSendComment"
+      adjust-position="{{true}}"
+    />
+    <view
+      class="send-btn {{sendBtnActive ? 'active' : ''}}"
+      bindtap="onSendComment"
+    >
+      <text class="send-text">发送</text>
+    </view>
+  </view>
+</view>

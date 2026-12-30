@@ -1,0 +1,110 @@
+<view class="container">
+  <!-- 用户信息区 -->
+  <view class="user-info">
+    <view class="user-info-header" bindtap="onEditProfile" hover-class="user-info-header-hover">
+      <image class="user-avatar clickable-avatar" src="{{userInfo.avatar || ''}}" mode="aspectFill" wx:if="{{userInfo.avatar}}"></image>
+      <view class="user-avatar placeholder clickable-avatar" wx:else>👤</view>
+      <view class="user-details">
+        <view class="user-name">{{userInfo.name || '游客'}}</view>
+        <view class="user-authentication" wx:if="{{userInfo.isAuthenticated !== undefined}}">
+          <text class="auth-label">认证状态:</text>
+          <text class="auth-status {{userInfo.isAuthenticated ? 'auth-success' : 'auth-pending'}}">
+            {{userInfo.isAuthenticated ? '已认证' : '未认证'}}
+          </text>
+        </view>
+      </view>
+      <view class="user-arrow">›</view>
+    </view>
+    <view class="user-info-actions">
+      <button class="edit-btn" bindtap="onLoginRegister" wx:if="{{!userInfo.name || userInfo.name === '游客' || !userInfo.isAuthenticated}}">登录注册</button>
+    </view>
+  </view>
+
+
+  <!-- 核心功能区 -->
+  <view class="menu-section">
+    <!-- 我的积分 -->
+    <view class="menu-item" bindtap="onMenuItemTap" data-item="points">
+      <view class="menu-icon">💰</view>
+      <view class="menu-text">我的积分</view>
+      <view class="menu-value">{{stats.points}} 积分</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <!-- 我的订单 -->
+    <view class="menu-item" bindtap="onMenuItemTap" data-item="orders">
+      <view class="menu-icon">📋</view>
+      <view class="menu-text">我的订单</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <!-- 我消息 -->
+    <view class="menu-item" bindtap="onMenuItemTap" data-item="messages">
+      <view class="menu-icon">💬</view>
+      <view class="menu-text">我的消息</view>
+      <view class="msg-unread-badge" wx:if="{{msgUnread > 0}}">{{msgUnread > 99 ? '99+' : msgUnread}}</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <!-- 我的UGC内容 -->
+    <view class="menu-section-title">我的内容</view>
+    <view class="menu-item sub-item" bindtap="onMenuItemTap" data-item="ugc-works">
+      <view class="menu-icon">📦</view>
+      <view class="menu-text">我的作品</view>
+      <view class="menu-value">图文 {{userInfo.ugc.photos || 0}} · 视频 {{userInfo.ugc.videos || 0}}</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <!-- 合作与认证 -->
+    <view class="menu-section-title">合作与认证</view>
+    <view class="menu-item sub-item" bindtap="onMenuItemTap" data-item="university-cooperation">
+      <view class="menu-icon">🎓</view>
+      <view class="menu-text">高校合作</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item sub-item" bindtap="onMenuItemTap" data-item="security-authentication">
+      <view class="menu-icon">🔒</view>
+      <view class="menu-text">安全认证</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item sub-item" wx:if="{{isAdmin}}" bindtap="onMenuItemTap" data-item="audit">
+      <view class="menu-icon">🛡️</view>
+      <view class="menu-text">任务审核</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <!-- 设置与客服 -->
+    <view class="menu-item" bindtap="onMenuItemTap" data-item="settings">
+      <view class="menu-icon">⚙️</view>
+      <view class="menu-text">设置</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="onMenuItemTap" data-item="customer-service">
+      <view class="menu-icon">💬</view>
+      <view class="menu-text">客服中心</view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 退出登录按钮（底部固定，辅助入口） -->
+  <view class="logout-container">
+    <view class="menu-section">
+      <button 
+        class="menu-item logout-item" 
+        bindtap="onLogout"
+        bindkeydown="onLogoutKeydown"
+        aria-label="退出登录"
+        role="button"
+        tabindex="0"
+        hover-class="logout-item-hover"
+        type="default"
+       style="width: 408rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
+        <view class="menu-icon logout-icon-bottom" aria-hidden="true">🚪</view>
+        <view class="menu-text logout-text-bottom" style="width: 231rpx; display: block; box-sizing: border-box; height: 54rpx">退出登录</view>
+        <view class="menu-arrow logout-arrow" aria-hidden="true">›</view>
+      </button>
+    </view>
+  </view>
+
+
+</view>

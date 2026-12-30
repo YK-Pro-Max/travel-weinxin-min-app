@@ -1,0 +1,401 @@
+<!-- create-team.wxml - 分步骤优化版 -->
+<view class="create-container">
+  <!-- 顶部导航栏 -->
+  <view class="create-header">
+    <text class="create-title">发起组队</text>
+    <text class="draft-hint" wx:if="{{hasDraft}}" style="font-size: 22rpx; color: #4CAF50;">
+      🌿 草稿已保存
+    </text>
+  </view>
+  
+  <!-- 步骤指示器 -->
+  <view class="step-indicator">
+    <view class="step-item {{currentStep >= 1 ? 'completed' : ''}} {{currentStep === 1 ? 'active' : ''}}" bindtap="goToStep" data-step="1">
+      <view class="step-circle">
+        <text wx:if="{{currentStep > 1}}" class="check-icon">✓</text>
+        <text wx:else>1</text>
+      </view>
+      <text class="step-label">基本信息</text>
+    </view>
+    <view class="step-line {{currentStep > 1 ? 'active' : ''}}"></view>
+    <view class="step-item {{currentStep >= 2 ? 'completed' : ''}} {{currentStep === 2 ? 'active' : ''}}" bindtap="goToStep" data-step="2">
+      <view class="step-circle">
+        <text wx:if="{{currentStep > 2}}" class="check-icon">✓</text>
+        <text wx:else>2</text>
+      </view>
+      <text class="step-label">旅行细节</text>
+    </view>
+    <view class="step-line {{currentStep > 2 ? 'active' : ''}}"></view>
+    <view class="step-item {{currentStep === 3 ? 'active' : ''}}" bindtap="goToStep" data-step="3">
+      <view class="step-circle">
+        <text>3</text>
+      </view>
+      <text class="step-label">确认发布</text>
+    </view>
+  </view>
+  
+  <!-- 内容区域 -->
+  <view class="create-content">
+    <!-- 错误提示 -->
+    <view class="error-container" wx:if="{{Object.keys(currentStepErrors).length > 0}}">
+      <view class="error-item" wx:for="{{currentStepErrors}}" wx:key="index">
+        ⚠️ {{item}}
+      </view>
+    </view>
+    
+    <!-- 步骤1: 基本信息 -->
+    <view class="step-content" wx:if="{{currentStep === 1}}">
+      <!-- 出发地 -->
+      <view class="form-section {{currentStepErrors.origin ? 'error' : ''}}">
+        <text class="form-label">出发地<text class="required">*</text></text>
+        <input 
+          class="form-input" 
+          placeholder="请输入出发地（如：贵阳）" 
+          bindinput="onOriginInput" 
+          value="{{teamInfo.origin}}" 
+        />
+        <text class="error-text" wx:if="{{currentStepErrors.origin}}">{{currentStepErrors.origin}}</text>
+      </view>
+      
+      <!-- 目的地 -->
+      <view class="form-section {{currentStepErrors.destination ? 'error' : ''}}">
+        <text class="form-label">目的地<text class="required">*</text></text>
+        <input 
+          class="form-input" 
+          placeholder="请输入目的地（如：北京故宫）" 
+          bindinput="onDestinationInput" 
+          value="{{teamInfo.destination}}" 
+        />
+        <text class="error-text" wx:if="{{currentStepErrors.destination}}">{{currentStepErrors.destination}}</text>
+      </view>
+      
+      <!-- 日期选择 -->
+      <view class="date-section">
+        <view class="form-section {{currentStepErrors.startTime ? 'error' : ''}}">
+          <text class="form-label">出发时间<text class="required">*</text></text>
+          <picker mode="date" bindchange="onStartTimeChange" value="{{teamInfo.startTime}}" start="{{todayDate}}">
+            <view class="time-picker">
+              <text class="time-text {{teamInfo.startTime ? '' : 'placeholder'}}">{{teamInfo.startTime || '请选择'}}</text>
+              <text class="arrow-icon">📅</text>
+            </view>
+          </picker>
+        </view>
+        <view class="form-section {{currentStepErrors.endTime ? 'error' : ''}}">
+          <text class="form-label">结束时间<text class="required">*</text></text>
+          <picker mode="date" bindchange="onEndTimeChange" value="{{teamInfo.endTime}}" start="{{teamInfo.startTime || todayDate}}">
+            <view class="time-picker">
+              <text class="time-text {{teamInfo.endTime ? '' : 'placeholder'}}">{{teamInfo.endTime || '请选择'}}</text>
+              <text class="arrow-icon">📅</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      
+      <!-- 日期范围错误 -->
+      <view class="error-text date-range-error" wx:if="{{currentStepErrors.dateRange}}">{{currentStepErrors.dateRange}}</view>
+      
+      <!-- 团队人数 -->
+      <view class="form-section">
+        <text class="form-label">团队人数<text class="required">*</text></text>
+        <view class="number-picker">
+          <view class="number-btn {{teamInfo.teamSize <= minTeamSize ? 'disabled' : ''}}" bindtap="onDecrease">-</view>
+          <text class="number-text">{{teamInfo.teamSize}}人</text>
+          <view class="number-btn {{teamInfo.teamSize >= maxTeamSize ? 'disabled' : ''}}" bindtap="onIncrease">+</view>
+        </view>
+        <text class="hint-text">（{{minTeamSize}}-{{maxTeamSize}}人）</text>
+      </view>
+      
+      <!-- 预算 -->
+      <view class="form-section">
+        <text class="form-label">预算</text>
+        <input 
+          class="form-input" 
+          placeholder="请输入预算（如：1000元）" 
+          bindinput="onBudgetInput" 
+          value="{{teamInfo.budget}}" 
+        />
+      </view>
+    </view>
+    
+    <!-- 步骤2: 旅行细节 -->
+    <view class="step-content" wx:if="{{currentStep === 2}}">
+      <!-- 组队封面（选填） -->
+      <view class="form-section cover-section">
+        <view class="cover-header">
+          <text class="form-label cover-label">组队封面</text>
+          <text class="cover-optional-tag">选填</text>
+        </view>
+        <text class="cover-tip">封面统一按 16:9 比例展示，仅支持 JPG / PNG，单张不超过 5MB</text>
+
+        <!-- 未上传：默认占位图 -->
+        <view
+          class="cover-box cover-box-empty"
+          wx:if="{{!coverUrl && !coverUploading}}"
+          bindtap="onChooseCover"
+          hover-class="cover-box-hover"
+          hover-stay-time="80"
+        >
+          <text class="cover-placeholder-icon">🌄</text>
+          <text class="cover-placeholder-title">点击上传组队封面</text>
+          <text class="cover-placeholder-sub">JPG / PNG · ≤ 5MB · 16:9</text>
+        </view>
+
+        <!-- 上传中：进度条（无阻塞） -->
+        <view class="cover-box cover-box-uploading" wx:if="{{coverUploading}}">
+          <text class="cover-uploading-icon">📤</text>
+          <text class="cover-uploading-text">封面上传中... {{coverUploadPercent}}%</text>
+          <progress
+            class="cover-progress"
+            percent="{{coverUploadPercent}}"
+            stroke-width="6"
+            activeColor="#4CAF50"
+            backgroundColor="#e8f5e9"
+            border-radius="3"
+            show-info="{{false}}"
+          />
+          <view class="cover-cancel-btn" bindtap="onRemoveCover">取消上传</view>
+        </view>
+
+        <!-- 已上传：16:9 封面 + 点击更换/移除 -->
+        <view
+          class="cover-box cover-box-done"
+          wx:if="{{coverUrl && !coverUploading}}"
+          bindtap="onCoverTap"
+          hover-class="cover-box-hover"
+          hover-stay-time="80"
+        >
+          <image class="cover-image" src="{{coverUrl}}" mode="aspectFill" />
+          <view class="cover-mask-overlay">
+            <text class="cover-mask-text">点击更换 / 移除封面</text>
+          </view>
+        </view>
+
+        <!-- 上传失败：错误信息 + 重试 -->
+        <view class="cover-error" wx:if="{{coverUploadError && !coverUploading}}">
+          <text class="cover-error-text">⚠️ {{coverUploadError}}</text>
+          <view class="cover-error-actions">
+            <view class="cover-retry-btn" bindtap="onRetryCoverUpload">重试上传</view>
+            <view class="cover-pick-again-btn" bindtap="onChooseCover">重新选择</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 旅行照片（选填，最多 9 张，按选择顺序展示） -->
+      <view class="form-section photo-section">
+        <view class="cover-header">
+          <text class="form-label cover-label">旅行照片</text>
+          <text class="cover-optional-tag">{{photoItems.length}}/{{photoMaxCount}}</text>
+        </view>
+        <text class="cover-tip">按选择顺序展示，支持 JPG / PNG / WEBP，单张不超过 5MB</text>
+
+        <view class="photo-grid">
+          <view class="photo-cell" wx:for="{{photoItems}}" wx:key="key">
+            <image
+              class="photo-image"
+              src="{{item.path || item.url}}"
+              mode="aspectFill"
+              data-index="{{index}}"
+              bindtap="onPreviewPhoto"
+            />
+            <!-- 上传中 -->
+            <view class="photo-mask" wx:if="{{item.status === 'uploading'}}">
+              <text class="photo-mask-text">上传中 {{item.percent}}%</text>
+            </view>
+            <!-- 上传失败：点击重试 -->
+            <view class="photo-mask photo-mask-error" wx:if="{{item.status === 'error'}}" catchtap="onRetryPhoto" data-index="{{index}}">
+              <text class="photo-mask-text">上传失败</text>
+              <text class="photo-mask-sub">点击重试</text>
+            </view>
+            <view class="photo-remove" catchtap="onRemovePhoto" data-index="{{index}}">✕</view>
+            <view class="photo-order" wx:if="{{item.status === 'done'}}">{{index + 1}}</view>
+          </view>
+
+          <view class="photo-add" wx:if="{{photoItems.length < photoMaxCount}}" bindtap="onChoosePhotos">
+            <text class="photo-add-icon">＋</text>
+            <text class="photo-add-text">添加照片</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 标签选择 -->
+      <view class="form-section {{currentStepErrors.tags ? 'error' : ''}}">
+        <view class="tag-header">
+          <text class="form-label">旅行标签<text class="required">*</text></text>
+          <text class="tag-count {{teamInfo.tags.length > 0 ? 'active' : ''}}">{{teamInfo.tags.length}}/5</text>
+        </view>
+        <text class="hint-text">选择最符合你旅行风格的标签</text>
+        
+        <view class="tag-categories">
+          <view class="category-section" wx:for="{{tagCategories}}" wx:key="index" wx:for-item="category">
+            <text class="category-title">{{category.name}}</text>
+            <view class="tags-container">
+              <view class="tag-item {{tagMap[tag.name] ? 'selected' : ''}}" 
+                    wx:for="{{category.tags}}" 
+                    wx:key="tag.name" 
+                    wx:for-item="tag" 
+                    bindtap="onTagTap" 
+                    data-tag="{{tag.name}}"
+              >
+                <text class="tag-icon">{{tag.icon}}</text>
+                <text class="tag-name">{{tag.name}}</text>
+                <view class="tag-check" wx:if="{{tagMap[tag.name]}}">✓</view>
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <text class="error-text" wx:if="{{currentStepErrors.tags}}">{{currentStepErrors.tags}}</text>
+      </view>
+      
+      <!-- 集合地点 -->
+      <view class="form-section">
+        <text class="form-label">集合地点</text>
+        <input 
+          class="form-input" 
+          placeholder="请输入集合地点" 
+          bindinput="onLocationInput" 
+          value="{{teamInfo.location}}" 
+        />
+      </view>
+      
+      <!-- 旅行计划 -->
+      <view class="form-section">
+        <text class="form-label">旅行计划</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请详细描述你的旅行计划，包括行程安排、景点介绍等" 
+          bindinput="onPlanInput" 
+          value="{{teamInfo.plan}}" 
+          auto-height="true" 
+          maxlength="500" 
+        />
+        <text class="counter-text">{{teamInfo.plan.length}}/500</text>
+      </view>
+      
+      <!-- 对队友的要求 -->
+      <view class="form-section">
+        <text class="form-label">对队友的要求</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请描述你对队友的要求，如年龄、性别、兴趣爱好等" 
+          bindinput="onRequirementsInput" 
+          value="{{teamInfo.requirements}}" 
+          auto-height="true" 
+          maxlength="300" 
+        />
+        <text class="counter-text">{{teamInfo.requirements.length}}/300</text>
+      </view>
+    </view>
+    
+    <!-- 步骤3: 确认发布 -->
+    <view class="step-content" wx:if="{{currentStep === 3}}">
+      <view class="preview-card">
+        <view class="preview-header">
+          <text class="preview-title">📋 组队信息预览</text>
+        </view>
+
+        <!-- 组队封面预览（16:9，未设置时占位） -->
+        <view class="preview-section">
+          <view class="preview-label">组队封面</view>
+          <view class="preview-cover-box" wx:if="{{coverUrl}}">
+            <image class="preview-cover-image" src="{{coverUrl}}" mode="aspectFill" />
+          </view>
+          <view class="preview-cover-box preview-cover-empty" wx:else>
+            <text class="preview-cover-empty-icon">🌄</text>
+            <text class="preview-cover-empty-text">未设置封面（发布后使用默认封面）</text>
+          </view>
+        </view>
+        
+        <view class="preview-section">
+          <view class="preview-row">
+            <text class="preview-label">出发地</text>
+            <text class="preview-value">{{teamInfo.origin}}</text>
+          </view>
+          <view class="preview-row">
+            <text class="preview-label">目的地</text>
+            <text class="preview-value">{{teamInfo.destination}}</text>
+          </view>
+          <view class="preview-row">
+            <text class="preview-label">时间</text>
+            <text class="preview-value">{{teamInfo.startTime}} ~ {{teamInfo.endTime}}</text>
+          </view>
+          <view class="preview-row">
+            <text class="preview-label">人数</text>
+            <text class="preview-value">{{teamInfo.teamSize}}人</text>
+          </view>
+          <view class="preview-row" wx:if="{{teamInfo.budget}}">
+            <text class="preview-label">预算</text>
+            <text class="preview-value">{{teamInfo.budget}}</text>
+          </view>
+          <view class="preview-row" wx:if="{{teamInfo.location}}">
+            <text class="preview-label">集合点</text>
+            <text class="preview-value">{{teamInfo.location}}</text>
+          </view>
+        </view>
+        
+        <view class="preview-section" wx:if="{{photoItems.length > 0}}">
+          <view class="preview-label">旅行照片（{{photoItems.length}}）</view>
+          <view class="preview-photos">
+            <image
+              class="preview-photo"
+              wx:for="{{photoItems}}"
+              wx:key="key"
+              src="{{item.path || item.url}}"
+              mode="aspectFill"
+              lazy-load="{{true}}"
+            />
+          </view>
+        </view>
+        
+        <view class="preview-section" wx:if="{{teamInfo.tags.length > 0}}">
+          <view class="preview-label">旅行标签</view>
+          <view class="preview-tags">
+            <view class="preview-tag" wx:for="{{teamInfo.tags}}" wx:key="index">{{item}}</view>
+          </view>
+        </view>
+        
+        <view class="preview-section" wx:if="{{teamInfo.plan}}">
+          <view class="preview-label">旅行计划</view>
+          <text class="preview-text">{{teamInfo.plan}}</text>
+        </view>
+        
+        <view class="preview-section" wx:if="{{teamInfo.requirements}}">
+          <view class="preview-label">对队友的要求</view>
+          <text class="preview-text">{{teamInfo.requirements}}</text>
+        </view>
+      </view>
+      
+      <view class="tips-card">
+        <text class="tips-title">💡 发布前小贴士</text>
+        <view class="tips-list">
+          <text class="tip-item">• 详细的旅行计划能吸引更多队友</text>
+          <text class="tip-item">• 明确的要求有助于找到志同道合的伙伴</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions">
+    <button 
+      class="action-btn secondary" 
+      bindtap="onPrevStep" 
+      wx:if="{{currentStep > 1}}"
+      disabled="{{isLoading}}"
+    >
+      上一步
+    </button>
+    <button 
+      class="action-btn primary {{currentStep === 1 ? 'full-width' : ''}}" 
+      bindtap="{{currentStep === 3 ? 'onPublish' : 'onNextStep'}}"
+      disabled="{{isLoading}}"
+    >
+      <text wx:if="{{!isLoading}}">
+        {{currentStep === 3 ? '发布组队' : '下一步'}}
+      </text>
+      <text wx:else>
+        {{currentStep === 3 ? '发布中...' : '保存中...'}}
+      </text>
+    </button>
+  </view>
+</view>

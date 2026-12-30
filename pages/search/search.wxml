@@ -1,0 +1,66 @@
+<view class="container">
+  <!-- 顶部搜索栏 -->
+  <view class="search-header">
+    <view class="search-bar">
+      <view class="search-input">
+        <text class="search-icon">🔍</text>
+        <input type="text" value="{{searchText}}" placeholder="搜索国内任何一个景点" bindinput="onSearchInput" bindconfirm="onSearch" focus="{{isFocus}}"></input>
+        <text class="clear-btn" wx:if="{{searchText}}" bindtap="onClearSearch">✕</text>
+      </view>
+      <text class="search-btn" bindtap="onSearch">搜索</text>
+    </view>
+  </view>
+
+  <!-- 搜索内容区域 -->
+  <view class="search-content" wx:if="{{!searchResult || searchResult.length === 0}}">
+    <!-- 搜索历史 -->
+    <view class="history-section" wx:if="{{searchHistory.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">搜索历史</text>
+        <text class="clear-history" bindtap="onClearHistory">清空</text>
+      </view>
+      <view class="history-list">
+        <view class="history-item" wx:for="{{searchHistory}}" wx:key="index" bindtap="onHistoryItemTap" data-text="{{item}}">
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门搜索 -->
+    <view class="hot-section">
+      <view class="section-header">
+        <text class="section-title">热门搜索</text>
+      </view>
+      <view class="hot-list">
+        <view class="hot-item" wx:for="{{hotSearches}}" wx:key="index" bindtap="onHotItemTap" data-text="{{item.text}}">
+          <text class="hot-rank" wx:if="{{index < 3}}">{{index + 1}}</text>
+          <text class="hot-text">{{item.text}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果区域 -->
+  <view class="result-section" wx:if="{{searchResult && searchResult.length > 0}}">
+    <view class="result-header">
+      <text>搜索 "{{searchText}}" 找到 {{searchResult.length}} 个结果</text>
+    </view>
+    <view class="result-list">
+      <view class="result-item" wx:for="{{searchResult}}" wx:key="id" bindtap="onResultItemTap" data-id="{{item.id}}">
+        <image class="result-image" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}"></image>
+        <view class="result-info">
+          <view class="result-title">{{item.title}}</view>
+          <view class="result-desc">{{item.desc}}</view>
+          <view class="result-tags">
+            <text class="tag" wx:for="{{item.tags}}" wx:key="idx">{{item}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无结果提示 -->
+  <view class="no-result" wx:if="{{searchResult && searchResult.length === 0}}">
+    <text>没有找到相关景点，请尝试其他关键词</text>
+  </view>
+</view>

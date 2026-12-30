@@ -1,0 +1,89 @@
+<!-- mbti-result.wxml（重设计版，规范见 docs/mbti-ui-redesign-spec.md） -->
+<view class="result-container rise" wx:if="{{userMBTI && mbtiTypes[userMBTI]}}">
+  <!-- 顶部操作栏 -->
+  <view class="result-header">
+    <view class="back-btn" aria-role="button" aria-label="返回" hover-class="btn-hover" bindtap="onBack">
+      <text aria-hidden="true">←</text>
+      <text>返回</text>
+    </view>
+    <text class="result-title">测试结果</text>
+    <view class="empty"></view>
+  </view>
+
+  <view class="result-content">
+    <!-- MBTI 类型大卡（品牌绿锚点） -->
+    <view class="mbti-section rise" style="animation-delay: 0.05s;">
+      <view class="mbti-badge">
+        <text class="mbti-type">{{userMBTI}}</text>
+      </view>
+      <text class="mbti-desc">{{mbtiTypes[userMBTI].desc}}</text>
+      <view class="mbti-subtitle">你的旅行人格标签</view>
+    </view>
+
+    <!-- 四维对峙条（新增：93 次选择的可视化洞察） -->
+    <view class="dim-score-section rise" style="animation-delay: 0.12s;" wx:if="{{dimensionBars.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">四维倾向</text>
+        <view class="section-icon" aria-hidden="true">📊</view>
+      </view>
+      <view class="bars-list">
+        <view
+          class="bar-row"
+          wx:for="{{dimensionBars}}"
+          wx:key="key"
+          aria-label="{{item.leftLabel}} {{item.leftPct}}%，{{item.rightLabel}} {{item.rightPct}}%">
+          <view class="bar-labels">
+            <text class="bar-side" style="color: {{item.pct >= 50 ? '#2E7D32' : '#999999'}}">{{item.leftLabel}} {{item.leftPct}}%</text>
+            <text class="bar-side" style="color: {{item.pct >= 50 ? '#999999' : '#2E7D32'}}">{{item.rightPct}}% {{item.rightLabel}}</text>
+          </view>
+          <view class="bar-track">
+            <view class="bar-fill" style="width: {{barsMounted ? item.pct : 0}}%; background: {{item.color}};"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 性格特点 -->
+    <view class="personality-section rise" style="animation-delay: 0.2s;">
+      <view class="section-header">
+        <text class="section-title">性格特点</text>
+        <view class="section-icon" aria-hidden="true">✨</view>
+      </view>
+      <view class="character-list">
+        <view class="character-item rise-sm" style="animation-delay: {{0.3 + index * 0.06}}s;" wx:for="{{mbtiTypes[userMBTI].characters}}" wx:key="index">
+          <text class="character-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 旅行风格 -->
+    <view class="travel-style-section rise" style="animation-delay: 0.28s;">
+      <view class="section-header">
+        <text class="section-title">旅行风格</text>
+        <view class="section-icon" aria-hidden="true">🧳</view>
+      </view>
+      <view class="travel-card">
+        <text class="travel-desc">{{mbtiTypes[userMBTI].travelStyle}}</text>
+      </view>
+    </view>
+
+    <!-- 最佳旅伴 -->
+    <view class="compatibility-section rise" style="animation-delay: 0.36s;">
+      <view class="section-header">
+        <text class="section-title">最佳旅伴类型</text>
+        <view class="section-icon" aria-hidden="true">👫</view>
+      </view>
+      <view class="compatible-mbti">
+        <view class="compatible-item rise-sm" style="animation-delay: {{0.4 + index * 0.08}}s;" wx:for="{{mbtiTypes[userMBTI].compatible}}" wx:key="index">
+          <text class="compatible-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部按钮：AA 达标主按钮 + 幽灵按钮 -->
+  <view class="result-footer">
+    <button class="save-btn" bindtap="onSave" hover-class="btn-hover" aria-label="保存并分享结果">保存 / 分享</button>
+    <button class="retest-btn" bindtap="onRetest" hover-class="btn-hover" aria-label="重新测试">重新测试</button>
+  </view>
+</view>

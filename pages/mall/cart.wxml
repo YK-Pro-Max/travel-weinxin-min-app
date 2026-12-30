@@ -1,0 +1,75 @@
+<!-- cart.wxml -->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="header-text">我的购物车</text>
+    </view>
+    <view class="header-right" bindtap="clearCart">
+      <text class="clear-text">清空</text>
+    </view>
+  </view>
+
+  <!-- 购物车内容 -->
+  <view class="cart-content">
+    <!-- 购物车为空时显示 -->
+    <view class="empty-cart" wx:if="{{cartItems.length === 0}}">
+      <text class="empty-emoji">🛒</text>
+      <text class="empty-text">购物车还是空的</text>
+      <button class="go-shopping-btn" bindtap="goShopping">去逛逛</button>
+    </view>
+    
+    <!-- 购物车商品列表 -->
+    <view class="cart-list" wx:else>
+      <view class="cart-item" wx:for="{{cartItems}}" wx:key="id">
+        <!-- 选择框 -->
+        <view class="select-box" bindtap="toggleSelect" data-index="{{index}}">
+          <view class="checkbox {{item.selected ? 'checked' : ''}}">
+            <text class="check-icon" wx:if="{{item.selected}}">✓</text>
+          </view>
+        </view>
+        
+        <!-- 商品图片 -->
+        <view class="item-image" style="background-image: url({{item.image}});"></view>
+        
+        <!-- 商品信息 -->
+        <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-desc">{{item.category || ''}}{{item.product_status === 0 ? '（已下架）' : ''}}</view>
+          <view class="item-price" wx:if="{{item.type === 'points'}}">{{item.points_price}} 积分</view>
+          <view class="item-price" wx:else>¥{{item.price}}</view>
+        </view>
+        
+        <!-- 数量控制 -->
+        <view class="quantity-control">
+          <view class="quantity-btn minus" bindtap="decreaseQuantity" data-index="{{index}}">-</view>
+          <view class="quantity-input">{{item.quantity}}</view>
+          <view class="quantity-btn plus" bindtap="increaseQuantity" data-index="{{index}}">+</view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 底部结算栏 -->
+  <view class="checkout-bar" wx:if="{{cartItems.length > 0}}">
+    <!-- 全选 -->
+    <view class="select-all" bindtap="toggleSelectAll">
+      <view class="checkbox {{selectedAll ? 'checked' : ''}}">
+        <text class="check-icon" wx:if="{{selectedAll}}">✓</text>
+      </view>
+      <text class="select-all-text">全选</text>
+    </view>
+    
+    <!-- 总价和数量 -->
+    <view class="total-info">
+      <text class="total-text">合计：</text>
+      <text class="total-price {{priceAnimation ? 'price-animation' : ''}}">¥{{totalPrice || 0}}</text>
+      <text class="total-count">({{totalCount}}件)</text>
+    </view>
+    
+    <!-- 结算按钮 -->
+    <button class="checkout-btn" bindtap="checkout">
+      结算({{totalCount}})
+    </button>
+  </view>
+</view>

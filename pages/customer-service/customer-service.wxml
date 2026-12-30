@@ -1,0 +1,101 @@
+<!-- customer-service.wxml -->
+<view class="container">
+  <view class="header">
+    <text class="title">客服中心</text>
+  </view>
+  
+  <!-- 联系方式 -->
+  <view class="section">
+    <text class="section-title">联系方式</text>
+    
+    <view class="contact-item" bindtap="onCallService">
+      <text class="contact-icon">📞</text>
+      <view class="contact-info">
+        <text class="contact-name">电话客服</text>
+        <text class="contact-detail">400-123-4567</text>
+      </view>
+      <text class="item-arrow">›</text>
+    </view>
+    
+    <view class="contact-item" bindtap="onOnlineChat">
+      <text class="contact-icon">💬</text>
+      <view class="contact-info">
+        <text class="contact-name">在线客服</text>
+        <text class="contact-detail">9:00-21:00 在线</text>
+      </view>
+      <text class="item-arrow">›</text>
+    </view>
+    
+    <view class="contact-item" bindtap="onSendEmail">
+      <text class="contact-icon">📧</text>
+      <view class="contact-info">
+        <text class="contact-name">邮箱客服</text>
+        <text class="contact-detail">service@fangshanhe.com</text>
+      </view>
+      <text class="item-arrow">›</text>
+    </view>
+    
+    <view class="contact-item" bindtap="onWechatService">
+      <text class="contact-icon">💚</text>
+      <view class="contact-info">
+        <text class="contact-name">微信客服</text>
+        <text class="contact-detail">fangshanhe_kf</text>
+      </view>
+      <text class="item-arrow">›</text>
+    </view>
+  </view>
+  
+  <!-- 常见问题 -->
+  <view class="section">
+    <text class="section-title">常见问题</text>
+    
+    <view class="faq-item" bindtap="onFaqTap" data-faq-index="0">
+      <view class="faq-header">
+        <text class="faq-question">如何修改个人信息？</text>
+        <text class="faq-arrow {{faqExpanded[0] ? 'expanded' : ''}}">▼</text>
+      </view>
+      <view class="faq-answer" wx:if="{{faqExpanded[0]}}">
+        <text>进入"我的"页面，点击头像进入个人信息编辑页面，即可修改您的昵称、头像等个人信息。</text>
+      </view>
+    </view>
+    
+    <view class="faq-item" bindtap="onFaqTap" data-faq-index="1">
+      <view class="faq-header">
+        <text class="faq-question">如何取消订单？</text>
+        <text class="faq-arrow {{faqExpanded[1] ? 'expanded' : ''}}">▼</text>
+      </view>
+      <view class="faq-answer" wx:if="{{faqExpanded[1]}}">
+        <text>进入"我的订单"页面，找到需要取消的订单，点击"取消订单"按钮，按照提示操作即可。</text>
+      </view>
+    </view>
+    
+    <view class="faq-item" bindtap="onFaqTap" data-faq-index="2">
+      <view class="faq-header">
+        <text class="faq-question">如何获取积分？</text>
+        <text class="faq-arrow {{faqExpanded[2] ? 'expanded' : ''}}">▼</text>
+      </view>
+      <view class="faq-answer" wx:if="{{faqExpanded[2]}}">
+        <text>您可以通过发布内容、参与活动、完成任务等方式获取积分，具体积分规则可查看"积分规则"页面。</text>
+      </view>
+    </view>
+    
+    <view class="faq-item" bindtap="onFaqTap" data-faq-index="3">
+      <view class="faq-header">
+        <text class="faq-question">如何加入组队？</text>
+        <text class="faq-arrow {{faqExpanded[3] ? 'expanded' : ''}}">▼</text>
+      </view>
+      <view class="faq-answer" wx:if="{{faqExpanded[3]}}">
+        <text>进入"搭子"页面，浏览或搜索感兴趣的组队信息，点击"加入组队"按钮，按照提示操作即可。</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 意见反馈 -->
+  <view class="section">
+    <text class="section-title">意见反馈</text>
+    <view class="feedback-section">
+      <textarea class="feedback-input" placeholder="请输入您的意见或建议" bindinput="onFeedbackInput"></textarea>
+      <button class="feedback-btn" bindtap="onSubmitFeedback" disabled="{{!feedbackContent}}">提交反馈</button>
+    </view>
+  </view>
+</view>

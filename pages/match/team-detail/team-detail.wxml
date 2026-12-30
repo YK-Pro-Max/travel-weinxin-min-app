@@ -1,0 +1,136 @@
+<view class="team-detail-container">
+  <!-- 页面头部 -->
+  <view class="team-detail-header">
+    <view class="header-left" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <view class="header-center">
+      <text class="header-title">组队详情</text>
+    </view>
+    <view class="header-right">
+      <text class="share-icon">🔗</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 组队信息 -->
+  <view class="team-detail-content" wx:else>
+    <!-- 出发地 / 目的地信息 -->
+    <view class="destination-section">
+      <view class="route-row">
+        <view class="route-point">
+          <text class="route-label">出发地</text>
+          <text class="route-value">{{team.originText || '待定'}}</text>
+        </view>
+        <text class="route-arrow">→</text>
+        <view class="route-point route-point-dest">
+          <text class="route-label">目的地</text>
+          <text class="route-value route-destination">{{team.destinationText || team.destination || '待定'}}</text>
+        </view>
+      </view>
+      <view class="trip-info">
+        <text class="trip-date">{{team.startTime}} 至 {{team.endTime}}</text>
+        <text class="trip-budget">预算: {{team.budget || '面议'}}</text>
+      </view>
+    </view>
+
+    <!-- 发起人信息 -->
+    <view class="creator-section">
+      <image class="creator-avatar" src="{{team.creatorAvatar || 'https://placeholder.pics/svg/100x100/DEDEDE/555555/用户头像'}}"></image>
+      <view class="creator-info">
+        <text class="creator-name">{{team.creator || '当前用户'}}</text>
+        <text class="creator-mbti">MBTI: {{team.mbti || '未知'}}</text>
+      </view>
+      <view class="creator-actions">
+        <button class="contact-btn" bindtap="onContactCreator">联系</button>
+      </view>
+    </view>
+
+    <!-- 组队信息 -->
+    <view class="team-info-section">
+      <view class="info-item">
+        <text class="info-label">组队状态</text>
+        <text class="info-value status-{{team.status === '招募中' ? 'zhaomu' : team.status === '已满员' ? 'manyuan' : 'yijieshu'}}">{{team.status || '招募中'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">队伍人数</text>
+        <text class="info-value">{{team.currentMembers || 1}}/{{team.teamSize}}人</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">集合地点</text>
+        <text class="info-value">{{team.location || '待定'}}</text>
+      </view>
+    </view>
+
+    <!-- 旅行计划 -->
+    <view class="plan-section">
+      <view class="section-header">
+        <text class="section-title">旅行计划</text>
+      </view>
+      <text class="plan-content">{{team.plan || '暂无计划'}}</text>
+    </view>
+
+    <!-- 队友要求 -->
+    <view class="requirements-section">
+      <view class="section-header">
+        <text class="section-title">队友要求</text>
+      </view>
+      <text class="requirements-content">{{team.requirements || '暂无要求'}}</text>
+    </view>
+
+    <!-- 旅行标签 -->
+    <view class="tags-section">
+      <view class="section-header">
+        <text class="section-title">旅行标签</text>
+      </view>
+      <view class="tags-container">
+        <view class="tag-item" wx:for="{{team.tags || []}}" wx:key="*this">
+          <text class="tag-text">{{item}}</text>
+        </view>
+        <view class="tag-item" wx:if="{{!(team.tags && team.tags.length > 0)}}">
+          <text class="tag-text">暂无标签</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 图片展示 -->
+    <view class="images-section" wx:if="{{team.photoUrls && team.photoUrls.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">旅行图片</text>
+      </view>
+      <view class="images-container">
+        <view class="image-cell" wx:for="{{team.photoUrls}}" wx:key="url">
+          <image
+            wx:if="{{!item.failed}}"
+            class="image-item"
+            src="{{item.url}}"
+            mode="aspectFill"
+            lazy-load="{{true}}"
+            data-index="{{index}}"
+            bindtap="onPreviewPhoto"
+            binderror="onPhotoError"
+          ></image>
+          <view class="image-fallback" wx:else>
+            <text>图片加载失败</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="bottom-action-bar">
+      <button class="contact-btn" bindtap="onContactCreator">
+        <text class="btn-icon">💬</text>
+        <text class="btn-text">联系队长</text>
+      </button>
+      <button class="join-btn" bindtap="onJoinTeam">
+        <text class="btn-icon">🤝</text>
+        <text class="btn-text">申请加入</text>
+      </button>
+    </view>
+  </view>
+</view>

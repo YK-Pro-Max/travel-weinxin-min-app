@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的公益记录",
+  "navigationBarBackgroundColor": "#4CAF50",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "loading-state": "../../../components/loading-state/loading-state",
+    "empty-state": "../../../components/empty-state/empty-state"
+  }
+}

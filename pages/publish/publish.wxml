@@ -1,0 +1,132 @@
+<view class="publish-page">
+  <!-- 顶部提示条 -->
+  <view class="notice-bar">
+    <text class="notice-icon">🔔</text>
+    <text class="notice-text">笔记发布成功可得积分，内容越优质奖励越多</text>
+  </view>
+
+  <!-- 媒体区：图片 / 视频 -->
+  <view class="media-section">
+    <!-- 图片九宫格 -->
+    <view class="media-grid" wx:if="{{images.length > 0}}">
+      <view class="media-cell" wx:for="{{images}}" wx:key="path">
+        <image class="media-image" src="{{item.path}}" mode="aspectFill"></image>
+        <view class="media-remove" catchtap="onRemoveImage" data-index="{{index}}">✕</view>
+      </view>
+      <view class="media-add-tile" bindtap="onChooseImage" wx:if="{{images.length < 9 && !video}}">
+        <text class="tile-icon">🖼️</text>
+        <text class="tile-text">添加图片</text>
+      </view>
+    </view>
+
+    <!-- 视频预览 -->
+    <view class="video-preview" wx:if="{{video}}">
+      <image class="video-cover" src="{{video.cover}}" mode="aspectFill"></image>
+      <view class="video-duration">{{video.durationText}}</view>
+      <view class="media-remove" catchtap="onRemoveVideo">✕</view>
+      <view class="video-badge">视频</view>
+    </view>
+
+    <!-- 空态：两个添加入口 -->
+    <view class="media-empty" wx:if="{{images.length === 0 && !video}}">
+      <view class="media-tile" bindtap="onChooseImage">
+        <text class="tile-icon">🖼️</text>
+        <text class="tile-text">添加图片</text>
+      </view>
+      <view class="media-tile" bindtap="onChooseVideo">
+        <text class="tile-icon">🎬</text>
+        <text class="tile-text">添加视频</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标题 -->
+  <view class="title-section">
+    <input
+      class="title-input"
+      placeholder="你的笔记离火就差个标题了～"
+      placeholder-class="title-placeholder"
+      value="{{title}}"
+      maxlength="30"
+      bindinput="onTitleInput"
+    />
+  </view>
+
+  <!-- 正文 -->
+  <view class="content-section">
+    <textarea
+      class="content-textarea"
+      placeholder="分享你的旅拍故事，最多3000字"
+      placeholder-class="content-placeholder"
+      value="{{content}}"
+      maxlength="3000"
+      bindinput="onContentInput"
+      auto-height
+      disabled="{{uploading}}"
+    ></textarea>
+    <text class="content-count" wx:if="{{content.length > 0}}">{{content.length}}/3000</text>
+  </view>
+
+  <!-- 信息行：地点 / 拍摄时间 / 内容声明 -->
+  <view class="info-section">
+    <view class="info-row" bindtap="onChooseLocation">
+      <text class="info-icon">📍</text>
+      <text class="info-label">添加地点</text>
+      <text class="info-value {{location ? '' : 'placeholder'}}">{{location || ''}}</text>
+      <text class="info-clear" wx:if="{{location}}" catchtap="onClearLocation">✕</text>
+      <text class="info-arrow">›</text>
+    </view>
+
+    <picker mode="date" value="{{shootDate}}" end="{{today}}" bindchange="onShootDateChange">
+      <view class="info-row">
+        <text class="info-icon">🕒</text>
+        <text class="info-label">拍摄时间</text>
+        <text class="info-value">{{shootDate}}</text>
+        <text class="info-arrow">›</text>
+      </view>
+    </picker>
+
+    <picker range="{{contentTypeNames}}" value="{{contentTypeIndex}}" bindchange="onContentTypeChange">
+      <view class="info-row">
+        <text class="info-icon">🔔</text>
+        <text class="info-label">内容类型声明</text>
+        <text class="info-value {{contentTypeIndex >= 0 ? '' : 'placeholder'}}">{{contentTypeIndex >= 0 ? contentTypeNames[contentTypeIndex] : '请选择'}}</text>
+        <text class="info-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 推荐话题 -->
+  <view class="topics-section" wx:if="{{recommended.length > 0}}">
+    <view class="topics-header">
+      <text class="info-icon">🏷️</text>
+      <text class="topics-title">推荐话题</text>
+    </view>
+    <view class="topics-grid">
+      <view
+        class="topic-chip {{selectedTopics[item.name] ? 'selected' : ''}}"
+        wx:for="{{recommended}}"
+        wx:key="name"
+        bindtap="onToggleTopic"
+        data-name="{{item.name}}"
+      >#{{item.name}}</view>
+    </view>
+  </view>
+
+  <!-- 发布协议 -->
+  <view class="agreement">
+    <text>请在发布前仔细阅读</text>
+    <text class="agreement-link" bindtap="onShowAgreement">《智旅社区发布协议》</text>
+  </view>
+
+  <!-- 底部安全区占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 发布按钮 -->
+  <view class="footer-bar">
+    <view class="publish-btn {{canSubmit && !submitting ? '' : 'disabled'}}" bindtap="onPublish">
+      <text wx:if="{{!submitting}}">发笔记</text>
+      <text wx:else>发布中...</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,166 @@
+/* pages/ask/plans/plans.wxss - 我的行程 */
+page {
+  background: #f4f8f6;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+  box-sizing: border-box;
+  padding-bottom: 60rpx;
+}
+
+/* ===== 空状态 ===== */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 140rpx 0;
+}
+
+.empty-emoji {
+  font-size: 110rpx;
+}
+
+.empty-text {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2b27;
+}
+
+.empty-sub {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  color: #8a9890;
+}
+
+.new-btn {
+  margin-top: 36rpx;
+  padding: 20rpx 64rpx;
+  background: linear-gradient(135deg, #34c89a, #1f9d6d);
+  color: #ffffff;
+  border-radius: 44rpx;
+  font-size: 28rpx;
+}
+
+/* ===== 列表 ===== */
+.plan-item {
+  background: #ffffff;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 26rpx;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  margin-right: 20rpx;
+}
+
+.tag-guide {
+  background: #e8f3fd;
+  color: #3f8fd8;
+}
+
+.tag-plan {
+  background: #e5f5ee;
+  color: #1f9d6d;
+}
+
+.item-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.item-title {
+  font-size: 28rpx;
+  color: #1f2b27;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-meta {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #8a9890;
+}
+
+.item-arrow {
+  font-size: 40rpx;
+  color: #c3ccc8;
+  margin-left: 12rpx;
+  transition: transform 0.2s;
+  display: inline-block;
+}
+
+.arrow-up {
+  transform: rotate(90deg);
+}
+
+/* ===== 展开详情 ===== */
+.item-detail {
+  padding: 0 26rpx 26rpx;
+  border-top: 1rpx solid #f0f4f2;
+  padding-top: 20rpx;
+}
+
+.detail-block {
+  margin-bottom: 18rpx;
+}
+
+.detail-label {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #1f9d6d;
+  margin-bottom: 8rpx;
+}
+
+.detail-text {
+  font-size: 25rpx;
+  color: #41504a;
+  line-height: 1.6;
+}
+
+.raw-text {
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 400rpx;
+  overflow: hidden;
+}
+
+.item-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 10rpx;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 18rpx 0;
+  border-radius: 36rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.action-edit {
+  background: #e5f5ee;
+  color: #1f9d6d;
+}
+
+.action-delete {
+  background: #fdeee8;
+  color: #e07856;
+}

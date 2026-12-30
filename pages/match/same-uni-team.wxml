@@ -1,0 +1,125 @@
+<view class="container">
+  <view class="page-header">
+    <text class="page-title">同校组队</text>
+    <view class="publish-btn" bindtap="onPublishTeam">
+      <text class="publish-icon">+</text>
+    </view>
+  </view>
+  
+  <!-- 页面说明 -->
+  <view class="page-intro">
+    <text class="intro-text">寻找同一所大学的旅行伙伴</text>
+  </view>
+  
+  <!-- 学校信息展示（来自学生认证审核结果） -->
+  <view class="university-info">
+    <text class="university-name" wx:if="{{userUniversity}}">{{userUniversity}}</text>
+    <text class="university-name university-empty" wx:else>未完成学校认证</text>
+  </view>
+
+  <!-- 帖子墙 -->
+  <view class="team-wall">
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{teamPosts.length === 0}}">
+      <block wx:if="{{notCertified}}">
+        <image class="empty-image" src="/images/empty-orders.svg" mode="aspectFit"></image>
+        <text class="empty-text">完成学校认证后开启同校组队</text>
+        <text class="empty-subtext">提交学生认证，审核通过后即可寻找校友一起旅行</text>
+        <button class="publish-btn-empty" bindtap="onGoCertify">去认证</button>
+      </block>
+      <block wx:else>
+        <image class="empty-image" src="/images/empty-orders.svg" mode="aspectFit"></image>
+        <text class="empty-text">暂无同校组队帖子</text>
+        <text class="empty-subtext">快来发布第一个组队帖子吧</text>
+        <button class="publish-btn-empty" bindtap="onPublishTeam">发布组队</button>
+      </block>
+    </view>
+    
+    <!-- 帖子列表 -->
+    <view class="team-posts" wx:else>
+      <view class="team-post" wx:for="{{teamPosts}}" wx:key="id">
+        <!-- 帖子头部 -->
+        <view class="post-header">
+          <view class="user-info">
+            <image class="avatar" wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}"></image>
+            <view class="avatar avatar-placeholder" wx:else>
+              <text class="avatar-placeholder-icon">👤</text>
+            </view>
+            <view class="user-details">
+              <text class="username">{{item.creator || '匿名用户'}}</text>
+              <text class="post-time">{{item.createdAtText || '刚刚'}}</text>
+            </view>
+          </view>
+          <view class="post-actions">
+            <text class="action-icon" bindtap="onSavePost" data-id="{{item.id}}">{{item.isSaved ? '❤️' : '🤍'}}</text>
+          </view>
+        </view>
+        
+        <!-- 帖子内容 -->
+        <view class="post-content">
+          <!-- 出发地 → 目的地 -->
+          <view class="route-card">
+            <view class="route-point">
+              <text class="route-label">出发地</text>
+              <text class="route-value">{{item.originText}}</text>
+            </view>
+            <view class="route-arrow-wrap">
+              <text class="route-arrow">→</text>
+            </view>
+            <view class="route-point route-point-dest">
+              <text class="route-label">目的地</text>
+              <text class="route-value route-value-dest">{{item.destinationText}}</text>
+            </view>
+          </view>
+
+          <view class="travel-info">
+            <text class="info-item">📅 {{item.startTime}} 至 {{item.endTime}}</text>
+            <text class="info-item">👥 {{item.currentMembers}}/{{item.teamSize}}人</text>
+          </view>
+
+          <!-- 用户上传照片：按上传顺序展示 -->
+          <view class="photo-gallery photo-count-{{item.photoCount > 3 ? 'more' : item.photoCount}}" wx:if="{{item.photoCount > 0}}">
+            <view class="gallery-cell" wx:for="{{item.photoItems}}" wx:for-item="photo" wx:for-index="photoIndex" wx:key="url">
+              <image
+                wx:if="{{!photo.failed}}"
+                class="gallery-image"
+                src="{{photo.url}}"
+                mode="aspectFill"
+                lazy-load="{{true}}"
+                bindtap="onPreviewPhoto"
+                data-post-index="{{index}}"
+                data-photo-index="{{photoIndex}}"
+                binderror="onPhotoError"
+              ></image>
+              <view class="gallery-fallback" wx:else>
+                <text class="gallery-fallback-icon">🖼️</text>
+                <text class="gallery-fallback-text">图片加载失败</text>
+              </view>
+            </view>
+          </view>
+
+          <text class="post-desc" wx:if="{{item.plan || item.requirements}}">
+            {{item.plan || item.requirements}}
+          </text>
+          
+          <!-- 旅行标签 -->
+          <view class="post-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+            <view class="tag" wx:for="{{item.tags}}" wx:key="index">{{item}}</view>
+          </view>
+        </view>
+        
+        <!-- 帖子底部操作 -->
+        <view class="post-footer">
+          <view class="participants">
+            <image class="participant-avatar" wx:for="{{item.participants}}" wx:for-item="participant" wx:key="index" src="{{participant.avatar}}" mode="aspectFill" lazy-load="{{true}}"></image>
+            <text class="participants-count" wx:if="{{item.participants.length > 0}}">+{{item.participants.length}}</text>
+          </view>
+          <button class="join-btn" bindtap="onJoinTeam" data-id="{{item.id}}">
+            加入组队
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  </view>

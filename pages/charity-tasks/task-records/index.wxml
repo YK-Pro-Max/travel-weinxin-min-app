@@ -1,0 +1,89 @@
+<scroll-view class="ctr-container" scroll-y="true" enhanced="true" show-scrollbar="false" bindscrolltolower="onLoadMore">
+  <!-- 头部 -->
+  <view class="ctr-header">
+    <text class="ctr-header-title">我的公益记录</text>
+    <text class="ctr-header-desc">共 {{total}} 条参与记录</text>
+  </view>
+
+  <!-- 加载中 -->
+  <loading-state wx:if="{{loading && page === 1}}" type="skeleton" skeleton-count="{{3}}"></loading-state>
+
+  <!-- 记录列表 -->
+  <view class="ctr-list" wx:if="{{!loading || page > 1}}">
+    <block wx:if="{{records.length > 0}}">
+      <view
+        wx:for="{{records}}"
+        wx:key="id"
+        class="ctr-record-card"
+        data-record="{{item}}"
+        bindtap="onRecordTap"
+      >
+        <!-- 任务头部 -->
+        <view class="ctr-record-header">
+          <view class="ctr-record-icon-wrap" style="background: {{item.color || '#4CAF50'}}15;">
+            <text class="ctr-record-icon">{{item.icon || '🌱'}}</text>
+          </view>
+          <view class="ctr-record-info">
+            <text class="ctr-record-title">{{item.taskTitle || '公益任务'}}</text>
+            <text class="ctr-record-desc">{{item.rewards_desc || '审核通过可获得' + item.reward + '积分'}}</text>
+          </view>
+          <view class="ctr-record-status ctr-status-{{item.status === 2 ? 'done' : (item.status === 1 ? 'pending' : (item.status === 3 ? 'rejected' : 'joined'))}}">
+            {{statusMap[item.status] || '已参与'}}
+          </view>
+        </view>
+
+        <!-- 积分奖励 -->
+        <view class="ctr-record-reward">
+          <text>⭐ +{{item.reward}} 积分</text>
+          <text wx:if="{{item.status === 2}}" class="ctr-reward-done">已发放</text>
+        </view>
+
+        <!-- 成果图片预览 -->
+        <view class="ctr-record-images" wx:if="{{item.images && item.images.length > 0}}">
+          <image
+            wx:for="{{item.images || []}}"
+            wx:for-item="img"
+            wx:for-index="imgIndex"
+            wx:key="*this"
+            class="ctr-record-thumb"
+            src="{{img}}"
+            mode="aspectFill"
+            data-urls="{{item.images}}"
+            data-current="{{img}}"
+            catchtap="onPreviewRecordImage"
+          />
+        </view>
+
+        <!-- 驳回原因 -->
+        <view class="ctr-rejection" wx:if="{{item.status === 3 && item.rejection_reason}}">
+          <text class="ctr-rejection-label">驳回原因：</text>
+          <text>{{item.rejection_reason}}</text>
+        </view>
+
+        <!-- 底部时间 -->
+        <view class="ctr-record-footer">
+          <text class="ctr-record-time">🕐 {{item.submitted_at || item.created_at}}</text>
+          <text class="ctr-record-arrow">查看详情 ›</text>
+        </view>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="ctr-load-more" wx:if="{{hasMore}}">
+        <text>加载更多...</text>
+      </view>
+      <view class="ctr-load-more" wx:else>
+        <text class="ctr-no-more">— 没有更多了 —</text>
+      </view>
+    </block>
+
+    <!-- 空状态 -->
+    <empty-state wx:if="{{records.length === 0}}"
+      icon="📭"
+      title="暂无公益记录"
+      desc="参与公益任务后会在这里显示"
+    ></empty-state>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="bottom-safe-area"></view>
+</scroll-view>

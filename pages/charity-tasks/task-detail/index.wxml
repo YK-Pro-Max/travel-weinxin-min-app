@@ -1,0 +1,129 @@
+<scroll-view class="ctd-container" scroll-y="true" enhanced="true" show-scrollbar="false">
+  <!-- 加载中 -->
+  <loading-state wx:if="{{loading}}" type="skeleton" skeleton-count="{{3}}"></loading-state>
+
+  <block wx:if="{{!loading && task && submission}}">
+    <!-- 任务状态头部 -->
+    <view class="ctd-header" style="background: linear-gradient(135deg, {{task.color || '#4CAF50'}}15, {{task.color || '#4CAF50'}}05);">
+      <view class="ctd-header-icon-wrap" style="background: {{task.color || '#4CAF50'}}20;">
+        <text class="ctd-header-icon">{{task.icon || '🌱'}}</text>
+      </view>
+      <text class="ctd-header-title">{{task.title}}</text>
+
+      <!-- 审核状态 -->
+      <view class="ctd-status-badge ctd-status-{{submission.status === 2 ? 'done' : (submission.status === 1 ? 'pending' : (submission.status === 3 ? 'rejected' : 'joined'))}}">
+        {{statusMap[submission.status] || '已参与'}}
+      </view>
+
+      <view wx:if="{{submission.status > 0 && submission.status < 4}}" class="ctd-status-desc">
+        <block wx:if="{{submission.status === 1}}">
+          <text class="ctd-status-icon">⏳</text>
+          <text>您的凭证正在审核中，请耐心等待...</text>
+        </block>
+        <block wx:elif="{{submission.status === 2}}">
+          <text class="ctd-status-icon">✅</text>
+          <text>审核通过！{{task.reward}}积分已发放到您的账户</text>
+        </block>
+        <block wx:elif="{{submission.status === 3}}">
+          <text class="ctd-status-icon">❌</text>
+          <text>审核未通过{{submission.rejection_reason ? '：' + submission.rejection_reason : ''}}，可重新提交</text>
+        </block>
+      </view>
+    </view>
+
+    <!-- 积分信息 -->
+    <view class="ctd-reward" style="background: linear-gradient(135deg, {{task.color || '#4CAF50'}}10, {{task.color || '#4CAF50'}}05);">
+      <text class="ctd-reward-icon">⭐</text>
+      <view class="ctd-reward-texts">
+        <text class="ctd-reward-value">+{{task.reward}} 积分</text>
+        <text class="ctd-reward-desc">{{task.rewards_desc || '审核通过即可获得积分奖励'}}</text>
+      </view>
+      <view class="ctd-deadline" wx:if="{{task.end_time}}">
+        <text class="ctd-deadline-text">⏰ 截止：{{task.end_time}}</text>
+      </view>
+    </view>
+
+    <!-- 任务描述 -->
+    <view class="ctd-section">
+      <text class="ctd-section-title">📝 任务描述</text>
+      <text class="ctd-section-content">{{task.description}}</text>
+    </view>
+
+    <!-- 参与要求 -->
+    <view class="ctd-section" wx:if="{{task.requirements}}">
+      <text class="ctd-section-title">📋 参与要求</text>
+      <view class="ctd-requirements">{{task.requirements}}</view>
+    </view>
+
+    <!-- 已提交的图片（审核中/已通过时显示） -->
+    <view class="ctd-section" wx:if="{{proofImageUrls.length > 0 && proofImages.length === 0}}">
+      <text class="ctd-section-title">📸 已提交凭证图片</text>
+      <view class="ctd-image-grid">
+        <view wx:for="{{proofImageUrls}}" wx:key="*this" class="ctd-image-item" data-index="{{index}}" bindtap="onPreviewImage">
+          <image class="ctd-proof-image" src="{{item}}" mode="aspectFill" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 可重新提交（已参与或已驳回时） -->
+    <block wx:if="{{submission.status === 0 || submission.status === 3}}">
+      <!-- 图片上传 -->
+      <view class="ctd-section">
+        <text class="ctd-section-title">📸 上传活动凭证</text>
+        <text class="ctd-section-hint">请上传活动过程及现场图片（最多9张，单张不超过5MB）</text>
+
+        <view class="ctd-image-grid">
+          <!-- 已有已上传的图片 -->
+          <view wx:for="{{proofImageUrls}}" wx:key="*this" class="ctd-image-item" data-index="{{index}}" bindtap="onPreviewImage">
+            <image class="ctd-proof-image" src="{{item}}" mode="aspectFill" />
+          </view>
+          <!-- 新选图片预览 -->
+          <view wx:for="{{proofImages}}" wx:key="*this" class="ctd-image-item">
+            <image class="ctd-proof-image" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewImage" />
+            <view class="ctd-image-remove" data-index="{{index}}" catchtap="onRemoveImage">✕</view>
+          </view>
+          <!-- 添加按钮 -->
+          <view class="ctd-image-add" bindtap="onChooseImage" wx:if="{{proofImages.length + proofImageUrls.length < 9}}">
+            <text class="ctd-add-icon">+</text>
+            <text class="ctd-add-text">添加图片</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 文字说明 -->
+      <view class="ctd-section">
+        <text class="ctd-section-title">✍️ 活动心得</text>
+        <textarea
+          class="ctd-textarea"
+          placeholder="请描述您的活动过程和心得（选填）"
+          value="{{description}}"
+          maxlength="500"
+          bindinput="onDescriptionInput"
+        ></textarea>
+        <text class="ctd-textarea-count">{{description.length || 0}}/500</text>
+      </view>
+
+      <!-- 提交按钮 -->
+      <view class="ctd-submit-area">
+        <button
+          class="ctd-submit-btn"
+          style="background: {{task.color || '#4CAF50'}};"
+          bindtap="onSubmit"
+          disabled="{{submitting || uploading}}"
+          loading="{{submitting}}"
+        >
+          {{uploading ? '图片上传中...' : (submission.status === 3 ? '重新提交' : '提交审核')}}
+        </button>
+      </view>
+    </block>
+
+    <!-- 底部提示 -->
+    <view class="ctd-tips">
+      <text class="ctd-tips-icon">💡</text>
+      <text class="ctd-tips-text">提交后管理员将在1-3个工作日内完成审核，审核通过后自动发放积分</text>
+    </view>
+  </block>
+
+  <!-- 底部安全区 -->
+  <view class="bottom-safe-area"></view>
+</scroll-view>

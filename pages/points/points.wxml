@@ -1,0 +1,215 @@
+<view class="container">
+  <view class="page-header">
+    <text class="page-title">我的积分</text>
+  </view>
+  
+  <!-- 积分余额 -->
+  <view class="points-balance">
+    <!-- 装饰性背景元素 -->
+    <view class="points-bg-decor"></view>
+    
+    <!-- 积分头部 -->
+    <view class="points-header">
+      <text class="balance-label">当前积分</text>
+      <text class="balance-value">{{points}}</text>
+      <text class="balance-tip">10积分 = 1元，可兑换商品和抵扣现金</text>
+    </view>
+    
+    <!-- 积分统计 -->
+    <view class="points-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{totalEarnPoints || 0}}</text>
+        <text class="stat-label">累计获取</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{totalSpendPoints || 0}}</text>
+        <text class="stat-label">累计使用</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{recentEarnPoints || 0}}</text>
+        <text class="stat-label">本周获取</text>
+      </view>
+    </view>
+    
+    <!-- 等级信息 -->
+    <view class="level-info">
+      <view class="level-header">
+        <text class="level-label">会员等级</text>
+        <text class="level-value">Lv.{{userLevel}}</text>
+        <text class="level-badge">{{getLevelName(userLevel)}}</text>
+      </view>
+      <view class="level-progress-container" bindtap="showLevelDetail">
+        <view class="level-progress-bar">
+          <view class="level-progress-fill" style="width: {{levelProgress}}%"></view>
+          <view class="level-progress-icon" style="left: {{levelProgress}}%"></view>
+        </view>
+        <text class="level-progress-text">{{points}}/{{nextLevelPoints}} 积分升级</text>
+        <text class="level-benefit">{{getLevelBenefit(userLevel)}}</text>
+        <text class="level-detail-hint">点击查看等级详情</text>
+      </view>
+    </view>
+    
+    <!-- 积分提醒 -->
+    <view wx:if="{{expiringPoints > 0}}" class="points-alert">
+      <text class="alert-icon">⚠️</text>
+      <text class="alert-text">您有 {{expiringPoints}} 积分将在 {{expireDays}} 天后过期</text>
+      <view class="alert-action" bindtap="goToExchange">去兑换</view>
+    </view>
+    
+    <!-- 积分建议 -->
+    <view class="points-suggestion">
+      <text class="suggestion-title">积分建议</text>
+      <text class="suggestion-content">{{pointsSuggestion}}</text>
+    </view>
+    
+    <!-- 快捷操作 -->
+    <view class="quick-actions">
+      <view class="action-item" bindtap="goToExchange">
+        <text class="action-icon">🎁</text>
+        <text class="action-text">积分兑换</text>
+      </view>
+      <view class="action-item" bindtap="goToTasks">
+        <text class="action-icon">📅</text>
+        <text class="action-text">任务中心</text>
+      </view>
+      <view class="action-item" bindtap="goToRecords">
+        <text class="action-icon">📊</text>
+        <text class="action-text">积分记录</text>
+      </view>
+    </view>
+    
+    <!-- 积分变动动画 -->
+    <view wx:if="{{showPointsChange}}" class="points-change {{pointsChangeType === 'earn' ? 'earn' : 'spend'}}">
+      {{pointsChangeType === 'earn' ? '+' : '-'}}{{pointsChangeValue}} 积分
+    </view>
+  </view>
+  
+  <!-- 功能标签切换 -->
+  <view class="function-tabs">
+    <view class="tab-item {{activeTab === 'tasks' ? 'active' : ''}}" bindtap="switchTab" data-tab="tasks">任务中心</view>
+    <view class="tab-item {{activeTab === 'exchange' ? 'active' : ''}}" bindtap="switchTab" data-tab="exchange">积分兑换</view>
+    <view class="tab-item {{activeTab === 'records' ? 'active' : ''}}" bindtap="switchTab" data-tab="records">积分记录</view>
+  </view>
+  
+  <!-- 任务中心 -->
+  <view wx:if="{{activeTab === 'tasks'}}">
+    <view class="tasks-section">
+      <text class="section-title">每日任务</text>
+      <view class="task-list">
+        <view class="task-item" wx:for="{{dailyTasks}}" wx:key="index" bindtap="completeTask" data-id="{{item.id}}">
+          <view class="task-icon">{{item.icon}}</view>
+          <view class="task-info">
+            <text class="task-name">{{item.name}}</text>
+            <text class="task-desc">{{item.description}}</text>
+          </view>
+          <view class="task-reward">
+            <text class="reward-points">+{{item.points}} 积分</text>
+            <view class="task-status {{item.status === 'completed' ? 'completed' : ''}}">
+              {{item.status === 'completed' ? '已完成' : '去完成'}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="tasks-section">
+      <text class="section-title">成长任务</text>
+      <view class="task-list">
+        <view class="task-item" wx:for="{{growthTasks}}" wx:key="index" bindtap="completeTask" data-id="{{item.id}}">
+          <view class="task-icon">{{item.icon}}</view>
+          <view class="task-info">
+            <text class="task-name">{{item.name}}</text>
+            <text class="task-desc">{{item.description}}</text>
+          </view>
+          <view class="task-reward">
+            <text class="reward-points">+{{item.points}} 积分</text>
+            <view class="task-status {{item.status === 'completed' ? 'completed' : ''}}">
+              {{item.status === 'completed' ? '已完成' : '去完成'}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 积分兑换 -->
+  <view wx:if="{{activeTab === 'exchange'}}">
+    <view class="exchange-section">
+      <text class="section-title">积分兑换</text>
+      
+      <!-- 兑换分类标签 -->
+      <view class="exchange-tabs">
+        <view class="exchange-tab {{exchangeTab === 'coupon' ? 'active' : ''}}" bindtap="switchExchangeTab" data-tab="coupon">优惠券</view>
+        <view class="exchange-tab {{exchangeTab === 'ticket' ? 'active' : ''}}" bindtap="switchExchangeTab" data-tab="ticket">景区门票</view>
+        <view class="exchange-tab {{exchangeTab === 'hotel' ? 'active' : ''}}" bindtap="switchExchangeTab" data-tab="hotel">酒店房晚</view>
+        <view class="exchange-tab {{exchangeTab === 'gift' ? 'active' : ''}}" bindtap="switchExchangeTab" data-tab="gift">周边礼品</view>
+      </view>
+      
+      <!-- 兑换列表 -->
+      <view class="exchange-list">
+        <view class="exchange-item" wx:for="{{exchangeItems}}" wx:key="index" bindtap="onExchangeItemTap" data-item="{{item}}">
+          <view class="item-image">{{item.icon}}</view>
+          <view class="item-info">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-desc">{{item.description}}</text>
+          </view>
+          <view class="item-price">
+            <text class="price-points">{{item.point_cost}} 积分</text>
+            <text class="price-value">{{item.value}}</text>
+          </view>
+        </view>
+        <view class="no-exchange" wx:if="{{exchangeItems.length === 0}}">
+          暂无兑换商品
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 积分记录 -->
+  <view wx:if="{{activeTab === 'records'}}">
+    <view class="records-section">
+      <text class="section-title">积分记录</text>
+      
+      <!-- 记录筛选 -->
+      <view class="records-filter">
+        <view class="filter-item {{filterType === 'all' ? 'active' : ''}}" bindtap="switchFilter" data-type="all">全部</view>
+        <view class="filter-item {{filterType === 'earn' ? 'active' : ''}}" bindtap="switchFilter" data-type="earn">获取</view>
+        <view class="filter-item {{filterType === 'spend' ? 'active' : ''}}" bindtap="switchFilter" data-type="spend">消耗</view>
+        <view class="filter-item {{filterType === 'expire' ? 'active' : ''}}" bindtap="switchFilter" data-type="expire">过期</view>
+      </view>
+      
+      <!-- 记录列表 -->
+      <view class="records-list">
+        <view class="record-item" wx:for="{{filteredRecords}}" wx:key="id">
+          <view class="record-icon {{item.type}}">
+            {{item.type === 'earn' ? '+' : item.type === 'spend' ? '-' : '⌛'}}
+          </view>
+          <view class="record-info">
+            <text class="record-title">{{item.title}}</text>
+            <text class="record-date">{{item.date}}</text>
+          </view>
+          <view class="record-points {{item.type}}">
+            {{item.type === 'earn' ? '+' : ''}}{{item.points}} 积分
+          </view>
+        </view>
+        <view class="no-records" wx:if="{{filteredRecords.length === 0}}">
+          暂无积分记录
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 升级提醒 -->
+  <view class="upgrade-reminder" wx:if="{{showUpgradeReminder}}">
+    <view class="reminder-content">
+      <text class="reminder-icon">📈</text>
+      <view class="reminder-info">
+        <text class="reminder-title">升级提醒</text>
+        <text class="reminder-message">{{upgradeMessage}}</text>
+      </view>
+      <view class="reminder-close" bindtap="closeUpgradeReminder">×</view>
+    </view>
+  </view>
+</view>

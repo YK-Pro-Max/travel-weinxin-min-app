@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="empty" wx:if="{{!loading && list.length === 0}}">
+    <text class="empty-emoji">🗺️</text>
+    <view class="empty-text">还没有保存的行程</view>
+    <view class="empty-sub">去生成一份攻略或行程吧</view>
+    <view class="new-btn" bindtap="onCreateNew">开始规划</view>
+  </view>
+
+  <view class="list" wx:else>
+    <view class="plan-item" wx:for="{{list}}" wx:key="id">
+      <view class="item-head" bindtap="onToggle" data-id="{{item.id}}">
+        <view class="tag {{item.type === 'plan' ? 'tag-plan' : 'tag-guide'}}">{{item.type === 'plan' ? '行程' : '攻略'}}</view>
+        <view class="item-info">
+          <view class="item-title">{{item.title}}</view>
+          <view class="item-meta">{{item.destination}} · {{item.days}}天{{item.budget ? ' · ' + item.budget : ''}} · {{item.createdAtText}}</view>
+        </view>
+        <text class="item-arrow {{item.expanded ? 'arrow-up' : ''}}">›</text>
+      </view>
+
+      <!-- 展开详情 -->
+      <view class="item-detail" wx:if="{{item.expanded}}">
+        <block wx:if="{{!item.payload.raw}}">
+          <view class="detail-block" wx:if="{{item.type === 'guide' && item.payload.overview}}">
+            <view class="detail-label">行程总览</view>
+            <view class="detail-text">{{item.payload.overview}}</view>
+          </view>
+          <view class="detail-block" wx:if="{{item.type === 'plan' && item.payload.summary}}">
+            <view class="detail-label">行程概括</view>
+            <view class="detail-text">{{item.payload.summary}}</view>
+          </view>
+          <view
+            class="detail-block"
+            wx:for="{{item.daysPreview}}"
+            wx:for-item="day"
+            wx:key="key"
+          >
+            <view class="detail-label">{{day.label}}</view>
+            <view class="detail-text" wx:if="{{day.text}}">{{day.text}}</view>
+          </view>
+          <view class="detail-block" wx:if="{{item.type === 'guide' && item.payload.food}}">
+            <view class="detail-label">美食</view>
+            <view class="detail-text">{{item.payload.food}}</view>
+          </view>
+          <view class="detail-block" wx:if="{{item.type === 'guide' && item.payload.hotel}}">
+            <view class="detail-label">住宿</view>
+            <view class="detail-text">{{item.payload.hotel}}</view>
+          </view>
+        </block>
+
+        <view class="detail-block" wx:if="{{item.payload.raw}}">
+          <view class="detail-label">内容（原文）</view>
+          <view class="detail-text raw-text">{{item.payload.raw}}</view>
+        </view>
+
+        <view class="item-actions">
+          <view class="action-btn action-edit" bindtap="onEdit" data-item="{{item}}">继续编辑</view>
+          <view class="action-btn action-delete" bindtap="onDelete" data-id="{{item.id}}">删除</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

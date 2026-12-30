@@ -1,0 +1,150 @@
+<!-- mbti-test.wxml（重设计版，规范见 docs/mbti-ui-redesign-spec.md） -->
+<view class="test-container">
+  <!-- ====== 欢迎页 ====== -->
+  <view class="welcome-page" wx:if="{{showWelcome}}">
+    <view class="welcome-bg" aria-hidden="true">
+      <view class="bg-circle bg-circle-1"></view>
+      <view class="bg-circle bg-circle-2"></view>
+      <view class="bg-circle bg-circle-3"></view>
+    </view>
+    <view class="welcome-content">
+      <view class="welcome-icon">
+        <text class="welcome-emoji" aria-hidden="true">🧭</text>
+      </view>
+      <text class="welcome-title">发现你的旅行人格</text>
+      <text class="welcome-subtitle">93 道题 · 约 3 分钟 · 进度自动保存</text>
+
+      <view class="welcome-features">
+        <view class="feature-item">
+          <text class="feature-icon" aria-hidden="true">🎯</text>
+          <text class="feature-text">精准定位</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon" aria-hidden="true">💫</text>
+          <text class="feature-text">四大维度</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon" aria-hidden="true">🤝</text>
+          <text class="feature-text">匹配搭子</text>
+        </view>
+      </view>
+
+      <button class="start-btn" bindtap="onStartTest" aria-label="开始测试">
+        <text class="start-text">开始测试</text>
+        <text class="start-arrow" aria-hidden="true">→</text>
+      </button>
+
+      <view class="welcome-tips">
+        <text class="tip-item">凭直觉作答 · 无对错之分 · 随时退出</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 测试内容页 ====== -->
+  <view class="test-page" wx:if="{{!showWelcome}}">
+    <!-- 顶部栏：返回/题号 + 维度 chip + 总进度 -->
+    <view class="test-header">
+      <view class="header-top">
+        <view
+          class="back-btn"
+          aria-role="button"
+          aria-label="上一题"
+          bindtap="onPrev">←</view>
+        <view class="progress-mini" aria-label="已完成 {{overallProgress}}%">
+          <text class="progress-num">{{currentQuestion + 1}}</text>
+          <text class="progress-total">/ {{questions.length}}</text>
+        </view>
+        <view class="dim-chip chip-{{currentDimension}}" aria-label="当前维度 {{currentDimensionName}}">
+          <view class="dim-chip-dot"></view>
+          <text class="dim-chip-text">{{currentDimensionName}} {{currentDimShort}}</text>
+        </view>
+      </view>
+
+      <view class="progress-bar-wrap">
+        <view class="progress-bar-bg">
+          <view class="progress-bar-fill" style="width: {{overallProgress}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 零高度锚点：横幅跟随头部底部定位，无布局位移、不遮挡头部 -->
+    <view class="banner-anchor">
+      <!-- 维度过渡横幅（非阻塞，1.6s 自动收起，期间可继续作答；常驻节点以支持过渡动画） -->
+      <view class="dim-banner {{showDimBanner ? 'show' : ''}}" aria-live="polite">
+        <view class="banner-check" aria-hidden="true">✓</view>
+        <text class="banner-text">{{dimBannerText}}</text>
+      </view>
+    </view>
+
+    <!-- 主体 -->
+    <scroll-view class="test-body" scroll-y="true" enhanced="true" show-scrollbar="{{false}}">
+      <view class="qa-wrap">
+        <!-- 题目卡片 -->
+        <view class="question-card">
+          <view class="question-badge badge-{{currentDimension}}">
+            <text>第 {{currentQuestionInDim + 1}} / {{currentDimTotal}} 题 · {{currentDimensionName}}</text>
+          </view>
+          <text class="question-text">{{currentQuestionText}}</text>
+        </view>
+
+        <!-- 选项卡片（4 态：默认/按压/选中/回看，点选即答） -->
+        <view class="options-wrap" aria-role="radiogroup" aria-label="请选择更符合你的一项">
+          <view
+            class="option-card {{selectedOption === 'A' ? 'selected' : ''}}"
+            aria-role="option"
+            aria-selected="{{selectedOption === 'A'}}"
+            hover-class="option-press"
+            hover-stay-time="80"
+            bindtap="onSelectOption"
+            data-option="A">
+            <view class="option-label">
+              <text class="label-text">A</text>
+            </view>
+            <text class="option-text">{{currentOptionA}}</text>
+            <view class="option-check" wx:if="{{selectedOption === 'A'}}" aria-hidden="true">✓</view>
+          </view>
+
+          <view
+            class="option-card {{selectedOption === 'B' ? 'selected' : ''}}"
+            aria-role="option"
+            aria-selected="{{selectedOption === 'B'}}"
+            hover-class="option-press"
+            hover-stay-time="80"
+            bindtap="onSelectOption"
+            data-option="B">
+            <view class="option-label">
+              <text class="label-text">B</text>
+            </view>
+            <text class="option-text">{{currentOptionB}}</text>
+            <view class="option-check" wx:if="{{selectedOption === 'B'}}" aria-hidden="true">✓</view>
+          </view>
+        </view>
+
+        <view class="auto-advance-hint">点选后自动进入下一题</view>
+      </view>
+
+      <!-- 底部留白 -->
+      <view class="bottom-spacer"></view>
+    </scroll-view>
+
+    <!-- 底部操作：仅保留上一题（「下一题」已由点选自动切题取代） -->
+    <view class="bottom-action">
+      <button
+        class="prev-btn"
+        bindtap="onPrev"
+        disabled="{{currentQuestion === 0}}"
+        aria-label="上一题">
+        <text>← 上一题</text>
+      </button>
+      <text class="save-note">答案实时保存</text>
+    </view>
+
+    <!-- 加载遮罩 -->
+    <view class="loading-mask" wx:if="{{loading}}" aria-label="正在生成结果">
+      <view class="loading-box">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">{{isLastQuestion ? '正在生成专属结果...' : '加载中...'}}</text>
+      </view>
+    </view>
+  </view>
+</view>

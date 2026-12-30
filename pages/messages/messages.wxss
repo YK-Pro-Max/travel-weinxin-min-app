@@ -1,0 +1,370 @@
+/* messages.wxss - 我的消息（抖音私信风格） */
+page {
+  background: #f6f7f9;
+}
+
+.container {
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 顶部 ==================== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 30rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #ececec;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+}
+
+.tab-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 30rpx;
+  color: #666;
+  padding: 12rpx 4rpx;
+}
+
+.tab-item.active {
+  color: #111;
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -6rpx;
+  width: 40rpx;
+  height: 6rpx;
+  border-radius: 6rpx;
+  background: #4CAF50;
+}
+
+.tab-badge {
+  min-width: 30rpx;
+  height: 30rpx;
+  padding: 0 8rpx;
+  margin-left: 8rpx;
+  border-radius: 16rpx;
+  background: #fa5151;
+  color: #fff;
+  font-size: 20rpx;
+  line-height: 30rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.read-all-btn {
+  font-size: 24rpx;
+  color: #4CAF50;
+  padding: 8rpx 20rpx;
+  border: 1rpx solid #4CAF50;
+  border-radius: 24rpx;
+}
+
+.read-all-btn:active {
+  opacity: 0.7;
+}
+
+/* ==================== 消息列表 ==================== */
+.interact-panel,
+.chat-panel {
+  padding: 12rpx 24rpx;
+}
+
+.msg-list {
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.msg-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 26rpx 24rpx;
+  border-bottom: 1rpx solid #f2f2f2;
+}
+
+.msg-item:last-child {
+  border-bottom: none;
+}
+
+.msg-item:active {
+  background: #f7f7f7;
+}
+
+/* 头像 */
+.avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 22rpx;
+}
+
+.avatar {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 50%;
+  background: #eef1f4;
+}
+
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: 600;
+  background: linear-gradient(135deg, #66bb6a, #43a047);
+}
+
+.unread-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #fa5151;
+  border: 3rpx solid #fff;
+}
+
+/* 消息主体 */
+.msg-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.msg-name {
+  font-size: 30rpx;
+  color: #111;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msg-time {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #b0b0b0;
+}
+
+.msg-title-row {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.msg-type-icon {
+  font-size: 24rpx;
+  margin-right: 8rpx;
+}
+
+.msg-title {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.msg-title.bold {
+  font-weight: 600;
+  color: #111;
+}
+
+.msg-content {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  color: #888;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.msg-content.content-unread {
+  color: #333;
+}
+
+/* 未读私信角标 */
+.chat-badge {
+  flex-shrink: 0;
+  align-self: center;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 10rpx;
+  border-radius: 18rpx;
+  background: #fa5151;
+  color: #fff;
+  font-size: 22rpx;
+  line-height: 32rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* ==================== 操作按钮 / 状态标签 ==================== */
+.msg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20rpx;
+  margin-top: 18rpx;
+}
+
+.action-btn {
+  min-width: 140rpx;
+  margin: 0;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  line-height: 2.4;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.accept-btn {
+  background: #4CAF50;
+  color: #fff;
+}
+
+.accept-btn:active {
+  background: #43a047;
+}
+
+.reject-btn {
+  background: #fff;
+  color: #666;
+  border: 1rpx solid #ddd !important;
+}
+
+.reject-btn:active {
+  background: #f2f2f2;
+}
+
+.status-tag {
+  display: inline-block;
+  margin-top: 14rpx;
+  padding: 4rpx 18rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+}
+
+.status-tag.pending {
+  color: #ff9800;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.status-tag.accepted {
+  color: #4CAF50;
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.status-tag.rejected {
+  color: #999;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* ==================== 加载与空状态 ==================== */
+.load-more {
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #b0b0b0;
+}
+
+.load-more.end {
+  color: #ccc;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 140rpx 0 100rpx;
+}
+
+.empty-icon {
+  font-size: 90rpx;
+  margin-bottom: 24rpx;
+}
+
+.empty-text {
+  font-size: 30rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.empty-subtext {
+  font-size: 24rpx;
+  color: #b0b0b0;
+}
+
+/* ==================== 骨架屏 ==================== */
+.skeleton-item {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 24rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #f2f2f2;
+}
+
+.skeleton-avatar {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 50%;
+  margin-right: 22rpx;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shine 1.2s ease infinite;
+}
+
+.skeleton-lines {
+  flex: 1;
+}
+
+.skeleton-line {
+  height: 26rpx;
+  border-radius: 8rpx;
+  margin-bottom: 18rpx;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shine 1.2s ease infinite;
+}
+
+.skeleton-line.w60 {
+  width: 60%;
+}
+
+.skeleton-line.w90 {
+  width: 90%;
+  margin-bottom: 0;
+}
+
+@keyframes skeleton-shine {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}

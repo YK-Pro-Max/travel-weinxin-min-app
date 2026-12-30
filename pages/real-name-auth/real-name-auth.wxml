@@ -1,0 +1,61 @@
+<view class="container">
+  <view class="page-header">
+    <view class="back-btn" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="page-title">实名认证</text>
+  </view>
+  
+  <!-- 认证说明 -->
+  <view class="auth-intro">
+    <text class="intro-text">请填写真实姓名和身份证号，用于身份验证</text>
+    <text class="intro-note">我们将严格保护您的个人信息安全</text>
+  </view>
+  
+  <!-- 认证表单 -->
+  <view class="auth-form">
+    <!-- 姓名输入 -->
+    <view class="form-item">
+      <text class="item-label">真实姓名</text>
+      <input 
+        class="item-input" 
+        type="text" 
+        placeholder="请输入您的真实姓名" 
+        value="{{realName}}" 
+        bindinput="onRealNameInput" 
+        maxlength="20"
+      />
+    </view>
+    
+    <!-- 身份证号输入 -->
+    <view class="form-item">
+      <text class="item-label">身份证号码</text>
+      <input 
+        class="item-input" 
+        type="text" 
+        placeholder="请输入18位身份证号码" 
+        value="{{idCard}}" 
+        bindinput="onIdCardInput" 
+        maxlength="18"
+      />
+    </view>
+    
+    <!-- 提交按钮 -->
+    <button 
+      class="submit-btn" 
+      type="primary" 
+      bindtap="onSubmitAuth" 
+      disabled="{{!realName || !idCard || isSubmitting}}"
+    >
+      {{isSubmitting ? '提交中...' : '提交认证'}}
+    </button>
+    
+    <!-- 认证须知 -->
+    <view class="auth-notice">
+      <text class="notice-title">认证须知：</text>
+      <text class="notice-text">1. 请确保填写的信息真实有效</text>
+      <text class="notice-text">2. 认证成功后不可修改</text>
+      <text class="notice-text">3. 我们将对您的信息严格保密</text>
+    </view>
+  </view>
+</view>

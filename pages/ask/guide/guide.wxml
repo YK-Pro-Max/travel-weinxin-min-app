@@ -1,0 +1,149 @@
+<view class="page">
+  <!-- ===== 表单区 ===== -->
+  <view class="form-card">
+    <view class="field">
+      <view class="field-label">目的地 <text class="required">*</text></view>
+      <input
+        class="field-input"
+        placeholder="想去哪里？如：杭州 / 大理 / 东京…"
+        value="{{destination}}"
+        bindinput="onDestinationInput"
+        maxlength="50"
+      />
+    </view>
+
+    <view class="field">
+      <view class="field-label">游玩天数</view>
+      <view class="stepper-row">
+        <view class="stepper-btn" data-step="-1" bindtap="onStepDays">－</view>
+        <view class="stepper-value">{{days}} 天</view>
+        <view class="stepper-btn" data-step="1" bindtap="onStepDays">＋</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">预算水平</view>
+      <view class="chip-row">
+        <view
+          class="chip {{budget === item ? 'chip-active' : ''}}"
+          wx:for="{{budgetOptions}}"
+          wx:key="*this"
+          bindtap="onBudgetTap"
+          data-value="{{item}}"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">兴趣偏好（可多选）</view>
+      <view class="chip-row">
+        <view
+          class="chip {{interestMap[item] ? 'chip-active' : ''}}"
+          wx:for="{{interestOptions}}"
+          wx:key="*this"
+          bindtap="onInterestTap"
+          data-value="{{item}}"
+        ><text wx:if="{{interestMap[item]}}" class="chip-check">✓ </text>{{item}}</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">同行人</view>
+      <view class="chip-row">
+        <view
+          class="chip {{companions === item ? 'chip-active' : ''}}"
+          wx:for="{{companionOptions}}"
+          wx:key="*this"
+          bindtap="onCompanionTap"
+          data-value="{{item}}"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="generate-btn {{generating ? 'btn-disabled' : ''}}" bindtap="startGenerate">
+      {{generating ? loadingText : (result || resultRaw ? '重新生成攻略' : '生成攻略')}}
+    </view>
+  </view>
+
+  <!-- ===== 结果区 ===== -->
+  <view class="result-section" wx:if="{{generating || result || resultRaw}}">
+    <block wx:if="{{result}}">
+      <!-- 总览 -->
+      <view class="result-card">
+        <view class="card-title">📌 行程总览</view>
+        <view class="card-text">{{result.overview}}</view>
+      </view>
+
+      <!-- 每日行程 -->
+      <view class="result-card day-card" wx:for="{{result.dailyPlans}}" wx:key="day">
+        <view class="day-head">
+          <view class="day-badge">D{{item.day}}</view>
+          <view class="day-title">{{item.title}}</view>
+        </view>
+        <view class="day-block" wx:if="{{item.spots.length > 0}}">
+          <view class="block-label">🎯 景点安排</view>
+          <view class="block-line" wx:for="{{item.spots}}" wx:for-item="spot" wx:key="*this">• {{spot}}</view>
+        </view>
+        <view class="day-block" wx:if="{{item.meals}}">
+          <view class="block-label">🍜 用餐建议</view>
+          <view class="block-line">{{item.meals}}</view>
+        </view>
+        <view class="day-block" wx:if="{{item.note}}">
+          <view class="block-label">💡 小贴士</view>
+          <view class="block-line">{{item.note}}</view>
+        </view>
+      </view>
+
+      <!-- 美食/住宿/预算 -->
+      <view class="result-card" wx:if="{{result.food}}">
+        <view class="card-title">🍜 美食推荐</view>
+        <view class="card-text">{{result.food}}</view>
+      </view>
+      <view class="result-card" wx:if="{{result.hotel}}">
+        <view class="card-title">🏨 住宿建议</view>
+        <view class="card-text">{{result.hotel}}</view>
+      </view>
+      <view class="result-card" wx:if="{{result.budget}}">
+        <view class="card-title">💰 预算参考</view>
+        <view class="card-text">{{result.budget}}</view>
+      </view>
+
+      <!-- 贴士 -->
+      <view class="result-card" wx:if="{{result.tips.length > 0}}">
+        <view class="card-title">🧳 出行贴士</view>
+        <view class="block-line" wx:for="{{result.tips}}" wx:key="*this">• {{item}}</view>
+      </view>
+    </block>
+
+    <view class="result-card" wx:if="{{resultRaw}}">
+      <view class="card-title">📄 生成内容</view>
+      <view class="card-text raw-text">{{resultRaw}}</view>
+      <view class="raw-tip">内容为原文展示，点击「重新生成攻略」可再试一次</view>
+    </view>
+
+    <view class="result-loading" wx:if="{{generating}}">
+      <view class="spinner"></view>
+      <view class="loading-text">{{loadingText}}</view>
+    </view>
+
+    <!-- 微调 + 保存 -->
+    <view class="action-bar" wx:if="{{result || resultRaw}}">
+      <view class="refine-row">
+        <input
+          class="refine-input"
+          placeholder="告诉 AI 怎么调整，如：第2天想多安排美食…"
+          value="{{refineInput}}"
+          bindinput="onRefineInput"
+          confirm-type="send"
+          bindconfirm="startRefine"
+          disabled="{{refining}}"
+        />
+        <view class="refine-btn {{refining ? 'btn-disabled' : ''}}" bindtap="startRefine">微调</view>
+      </view>
+      <view class="save-row">
+        <view class="save-btn" bindtap="savePlan">{{saved ? '更新保存' : '保存到我的行程'}}</view>
+        <view class="plans-btn" bindtap="goMyPlans">查看我的行程</view>
+      </view>
+    </view>
+  </view>
+</view>

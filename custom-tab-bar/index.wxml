@@ -1,0 +1,50 @@
+<view class="tab-bar" wx:if="{{!hide}}">
+  <block wx:for="{{list}}" wx:key="index">
+    
+    <!-- 普通Tab按钮 -->
+    <view class="tab-item {{selected === index ? 'active' : ''}}" bindtap="switchTab" data-path="{{item.pagePath}}" data-index="{{index}}">
+      <view class="icon-wrapper">
+        <!-- 发现图标 - 使用CSS绘制 -->
+        <view wx:if="{{item.iconType === 'discover'}}" class="icon-discover">
+          <view class="icon-circle"></view>
+          <view class="icon-cross">
+            <view class="cross-line vertical"></view>
+            <view class="cross-line horizontal"></view>
+          </view>
+        </view>
+
+        <!-- 搭子图标 - 使用CSS绘制 -->
+        <view wx:elif="{{item.iconType === 'match'}}" class="icon-match">
+          <view class="person person-left"></view>
+          <view class="person person-right"></view>
+          <view class="connection-line"></view>
+        </view>
+
+        <!-- 商城图标 - 使用CSS绘制 -->
+        <view wx:elif="{{item.iconType === 'mall'}}" class="icon-mall">
+          <view class="mall-bag"></view>
+          <view class="mall-handle"></view>
+        </view>
+
+        <!-- 先行图标 - 使用CSS绘制（对话气泡 + 三点） -->
+        <view wx:elif="{{item.iconType === 'ask'}}" class="icon-ask">
+          <view class="ask-bubble">
+            <view class="ask-dot"></view>
+            <view class="ask-dot"></view>
+            <view class="ask-dot"></view>
+          </view>
+          <view class="ask-tail"></view>
+        </view>
+
+        <!-- 我的图标 - 使用CSS绘制 -->
+        <view wx:elif="{{item.iconType === 'profile'}}" class="icon-profile">
+          <view class="user-head"></view>
+          <view class="user-body"></view>
+        </view>
+      </view>
+
+      <text class="tab-text" style="color: {{selected === index ? selectedColor : color}}">{{item.text}}</text>
+      <view wx:if="{{selected === index}}" class="badge"></view>
+    </view>
+  </block>
+</view>

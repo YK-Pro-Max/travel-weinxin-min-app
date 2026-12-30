@@ -1,0 +1,599 @@
+/* ==================== 公益任务列表样式 ==================== */
+
+/* 容器 */
+.ct-container {
+  height: 100vh;
+  background: #F4FAF4;
+}
+
+/* 顶部装饰 */
+.ct-header {
+  position: relative;
+  padding: 40rpx 30rpx 24rpx;
+  overflow: hidden;
+}
+
+.ct-header-bg {
+  position: absolute;
+  top: -60rpx;
+  left: -40rpx;
+  right: -40rpx;
+  bottom: 0;
+  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 40%, #A5D6A7 100%);
+  border-radius: 0 0 60rpx 60rpx;
+  z-index: 0;
+}
+
+.ct-header-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.ct-header-icon {
+  font-size: 48rpx;
+  flex-shrink: 0;
+}
+
+.ct-header-texts {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ct-header-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1B5E20;
+}
+
+.ct-header-desc {
+  font-size: 24rpx;
+  color: #2E7D32;
+  margin-top: 4rpx;
+}
+
+.ct-header-action {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 10rpx 20rpx;
+  background: rgba(255,255,255,0.8);
+  border-radius: 30rpx;
+}
+
+.ct-header-action-text {
+  font-size: 24rpx;
+  color: #1B5E20;
+}
+
+.ct-header-action-arrow {
+  font-size: 28rpx;
+  color: #1B5E20;
+  font-weight: bold;
+}
+
+/* 错误提示 */
+.ct-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 60rpx 30rpx;
+}
+
+.ct-error-icon {
+  font-size: 32rpx;
+}
+
+.ct-error-text {
+  font-size: 26rpx;
+  color: #9CA3AF;
+}
+
+/* 轮播区域 */
+.ct-swiper-wrap {
+  padding: 0 0 20rpx;
+}
+
+.ct-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 16rpx 30rpx 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.ct-section-dot {
+  width: 8rpx;
+  height: 24rpx;
+  background: #4CAF50;
+  border-radius: 4rpx;
+}
+
+.ct-section-count {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  font-weight: 400;
+  margin-left: 8rpx;
+}
+
+.ct-swiper {
+  height: 380rpx;
+}
+
+.ct-swiper-item {
+  display: flex;
+  align-items: stretch;
+  padding: 10rpx 6rpx;
+}
+
+/* 任务卡片 */
+.ct-card {
+  flex: 1;
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  border-left: 8rpx solid #4CAF50;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  overflow: hidden;
+}
+
+.ct-card-tag {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  font-size: 20rpx;
+  color: #FFFFFF;
+  padding: 4rpx 14rpx;
+  border-radius: 16rpx;
+  font-weight: 500;
+}
+
+/* 卡片头部 */
+.ct-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.ct-card-icon-wrap {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ct-card-icon {
+  font-size: 36rpx;
+}
+
+.ct-card-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ct-card-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1F2937;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-card-subtitle {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 4rpx;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 卡片描述 */
+.ct-card-desc {
+  font-size: 24rpx;
+  color: #6B7280;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* 卡片底部 */
+.ct-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.ct-card-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  flex-wrap: wrap;
+}
+
+.ct-card-info-item {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.ct-info-icon {
+  font-size: 22rpx;
+}
+
+.ct-info-value {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #374151;
+}
+
+.ct-info-label {
+  font-size: 20rpx;
+  color: #9CA3AF;
+}
+
+.ct-deadline {
+  font-size: 22rpx;
+  color: #6B7280;
+  font-weight: 400;
+  max-width: 260rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 状态/操作 */
+.ct-card-status {
+  flex-shrink: 0;
+}
+
+.ct-join-btn {
+  padding: 10rpx 24rpx;
+  border-radius: 30rpx;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.ct-status-badge {
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.ct-status-joined {
+  background: #E5E7EB;
+  color: #6B7280;
+}
+
+.ct-status-pending {
+  background: #FEF3C7;
+  color: #D97706;
+}
+
+.ct-status-done {
+  background: #D1FAE5;
+  color: #059669;
+}
+
+/* 自定义指示器 */
+.ct-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 16rpx 0 8rpx;
+}
+
+.ct-indicator {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #D1D5DB;
+  transition: all 0.3s ease;
+}
+
+.ct-indicator.active {
+  width: 28rpx;
+  border-radius: 6rpx;
+  background: #4CAF50;
+}
+
+/* 公益理念 */
+.ct-philosophy {
+  margin: 30rpx 30rpx;
+  padding: 40rpx 30rpx;
+  background: linear-gradient(135deg, #F1F8E9, #E8F5E9);
+  border-radius: 20rpx;
+  text-align: center;
+  border: 2rpx solid rgba(76, 175, 80, 0.2);
+}
+
+.ct-philosophy-icon {
+  font-size: 56rpx;
+  margin-bottom: 16rpx;
+}
+
+.ct-philosophy-text {
+  display: block;
+  font-size: 26rpx;
+  color: #1B5E20;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ct-philosophy-sub {
+  display: block;
+  font-size: 22rpx;
+  color: #6B7280;
+  margin-top: 8rpx;
+}
+
+/* ==================== 弹窗样式 ==================== */
+
+.ct-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: crFadeIn 0.25s ease;
+}
+
+@keyframes crFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ct-modal {
+  position: relative;
+  width: 100%;
+  max-width: 750rpx;
+  max-height: 85vh;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  border-top: 6rpx solid #4CAF50;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+  animation: crSlideUp 0.3s ease;
+}
+
+@keyframes crSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.ct-modal-close {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #9CA3AF;
+  background: #F3F4F6;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* 弹窗头部 */
+.ct-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 32rpx 30rpx 16rpx;
+}
+
+.ct-modal-icon-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ct-modal-icon {
+  font-size: 40rpx;
+}
+
+.ct-modal-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ct-modal-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1F2937;
+  display: block;
+}
+
+.ct-modal-subtitle {
+  font-size: 24rpx;
+  color: #9CA3AF;
+  display: block;
+  margin-top: 4rpx;
+}
+
+.ct-modal-tag {
+  font-size: 22rpx;
+  color: #FFFFFF;
+  padding: 6rpx 18rpx;
+  border-radius: 20rpx;
+  flex-shrink: 0;
+}
+
+/* 积分区块 */
+.ct-modal-reward {
+  margin: 0 30rpx 16rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.ct-reward-icon {
+  font-size: 40rpx;
+}
+
+.ct-reward-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.ct-reward-value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.ct-reward-desc {
+  font-size: 22rpx;
+  color: #6B7280;
+  margin-top: 2rpx;
+}
+
+/* 内容区块 */
+.ct-modal-section {
+  padding: 12rpx 30rpx;
+}
+
+.ct-section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.ct-modal-desc {
+  font-size: 26rpx;
+  color: #6B7280;
+  line-height: 1.6;
+  display: block;
+}
+
+.ct-requirements {
+  font-size: 26rpx;
+  color: #6B7280;
+  line-height: 1.8;
+  white-space: pre-line;
+  background: #F9FAFB;
+  padding: 20rpx;
+  border-radius: 12rpx;
+}
+
+/* 统计信息 */
+.ct-modal-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin: 16rpx 30rpx;
+  padding: 20rpx;
+  background: #F9FAFB;
+  border-radius: 16rpx;
+}
+
+.ct-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.ct-stat-value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.ct-stat-label {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.ct-stat-divider {
+  width: 2rpx;
+  height: 40rpx;
+  background: #E5E7EB;
+}
+
+/* 弹窗操作按钮 */
+.ct-modal-actions {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 30rpx 30rpx;
+}
+
+.ct-btn-cancel {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 44rpx;
+  border: 2rpx solid #E5E7EB;
+  background: #FFFFFF;
+  font-size: 28rpx;
+  color: #6B7280;
+  font-weight: 500;
+}
+
+.ct-btn-cancel::after {
+  border: none;
+}
+
+.ct-btn-confirm {
+  flex: 2;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 44rpx;
+  background: #4CAF50;
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(76,175,80,0.3);
+}
+
+.ct-btn-confirm::after {
+  border: none;
+}
+
+/* 底部安全区 */
+.bottom-safe-area {
+  height: calc(60rpx + env(safe-area-inset-bottom));
+}

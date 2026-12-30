@@ -1,0 +1,130 @@
+<!--pages/profile/personal-info/personal-info.wxml-->
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <text class="title">个人信息</text>
+    <view class="header-actions">
+      <view wx:if="{{!isEditing}}" class="edit-btn" bindtap="toggleEditMode">
+        <text class="edit-btn-text">编辑</text>
+      </view>
+      <view wx:if="{{isEditing}}" class="edit-actions">
+        <view class="cancel-btn" bindtap="onCancelEdit">
+          <text class="cancel-btn-text">取消</text>
+        </view>
+        <view class="save-btn" bindtap="onSaveInfo">
+          <text class="save-btn-text">{{saving ? '保存中...' : '保存'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 个人信息内容 -->
+  <view wx:else class="content">
+    <!-- 头像 -->
+    <view class="section avatar-section">
+      <text class="section-label">头像</text>
+      <view class="avatar-wrapper">
+        <image 
+          wx:if="{{isEditing ? editUserInfo.avatar : userInfo.avatar}}" 
+          src="{{isEditing ? editUserInfo.avatar : userInfo.avatar}}" 
+          class="avatar"
+          mode="aspectFill"
+        />
+        <view wx:else class="avatar-placeholder">
+          <text class="avatar-text">{{userInfo.name ? userInfo.name.charAt(0) : '?'}}</text>
+        </view>
+        <view wx:if="{{isEditing}}" class="avatar-upload" bindtap="onUploadAvatar">
+          <text class="upload-text">更换</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="section">
+      <text class="section-label">昵称</text>
+      <view class="section-content">
+        <input 
+          wx:if="{{isEditing}}"
+          value="{{editUserInfo.name}}"
+          placeholder="请输入昵称"
+          class="input"
+          data-field="name"
+          bindinput="onInputChange"
+        />
+        <text wx:else class="section-value">{{userInfo.name || '未设置'}}</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <text class="section-label">性别</text>
+      <view class="section-content">
+        <picker 
+          wx:if="{{isEditing}}"
+          mode="selector" 
+          range="{{genderOptions}}" 
+          range-key="label"
+          value="{{genderIndex}}"
+          bindchange="onGenderSelect"
+          class="picker"
+        >
+          <view class="picker-view">
+            <text class="picker-text">{{genderOptions[genderIndex].label}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+        <text wx:else class="section-value">
+          {{userInfo.gender === 'male' ? '男' : userInfo.gender === 'female' ? '女' : userInfo.gender === 'other' ? '其他' : '未设置'}}
+        </text>
+      </view>
+    </view>
+
+    <!-- 认证信息 -->
+    <view class="section-group">
+      <text class="section-group-title">认证信息</text>
+      
+      <view class="section">
+        <text class="section-label">MBTI类型</text>
+        <view class="section-content">
+          <text class="section-value">{{userInfo.mbtiType || '未测试'}}</text>
+          <view wx:if="{{!userInfo.mbtiType}}" class="action-btn" bindtap="navigateToMBTITest">
+            <text class="action-btn-text">去测试</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <text class="section-label">学生认证</text>
+        <view class="section-content">
+          <view class="auth-value-wrap">
+            <text class="section-value">{{authValueText}}</text>
+            <text wx:if="{{authBadge}}" class="auth-badge {{authBadge}}">{{authBadgeText}}</text>
+          </view>
+          <view wx:if="{{studentAuth.status === 'loading'}}" class="action-btn action-btn-loading">
+            <text class="action-btn-text">加载中...</text>
+          </view>
+          <view wx:elif="{{studentAuth.status !== 'approved' && studentAuth.status !== 'pending'}}" class="action-btn" bindtap="navigateToStudentAuth">
+            <text class="action-btn-text">{{studentAuth.status === 'rejected' ? '重新认证' : '去认证'}}</text>
+          </view>
+          <view wx:elif="{{studentAuth.status === 'pending'}}" class="action-btn action-btn-pending" bindtap="navigateToStudentAuth">
+            <text class="action-btn-text">查看进度</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <text class="section-label">实名认证</text>
+        <view class="section-content">
+          <text class="section-value">{{userInfo.realName ? '已认证' : '未认证'}}</text>
+          <view wx:if="{{!userInfo.realName}}" class="action-btn" bindtap="navigateToRealNameAuth">
+            <text class="action-btn-text">去认证</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

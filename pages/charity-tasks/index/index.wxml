@@ -1,0 +1,207 @@
+<scroll-view class="ct-container" scroll-y="true" enhanced="true" show-scrollbar="false">
+  <!-- 顶部装饰 -->
+  <view class="ct-header">
+    <view class="ct-header-bg"></view>
+    <view class="ct-header-content">
+      <view class="ct-header-icon">🌱</view>
+      <view class="ct-header-texts">
+        <text class="ct-header-title">公益任务</text>
+        <text class="ct-header-desc">参与公益，晒出凭证赢积分</text>
+      </view>
+      <view class="ct-header-action" bindtap="goToRecords">
+        <text class="ct-header-action-text">我的记录</text>
+        <text class="ct-header-action-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <loading-state wx:if="{{loading}}" type="skeleton" skeleton-count="{{3}}"></loading-state>
+
+  <!-- 错误提示 -->
+  <view class="ct-error" wx:if="{{!loading && error && tasks.length === 0}}">
+    <text class="ct-error-icon">⚠️</text>
+    <text class="ct-error-text">{{error}}</text>
+  </view>
+
+  <!-- 轮播区域 -->
+  <view class="ct-swiper-wrap" wx:if="{{!loading && tasks.length > 0}}">
+    <view class="ct-section-label">
+      <view class="ct-section-dot"></view>
+      <text>精选公益项目</text>
+      <text class="ct-section-count">{{tasks.length}}个任务</text>
+    </view>
+    <swiper
+      class="ct-swiper"
+      indicator-dots="{{false}}"
+      autoplay="{{autoplay}}"
+      interval="{{interval}}"
+      duration="{{duration}}"
+      circular="{{true}}"
+      current="{{currentSwiperIndex}}"
+      bindchange="onSwiperChange"
+      display-multiple-items="{{1}}"
+      previous-margin="30rpx"
+      next-margin="30rpx"
+    >
+      <swiper-item wx:for="{{tasks}}" wx:key="id" class="ct-swiper-item">
+        <view class="ct-card" bindtap="onTaskTap" data-task="{{item}}"
+              style="background: linear-gradient(135deg, {{item.color || '#4CAF50'}}20, {{item.color || '#4CAF50'}}08); border-left-color: {{item.color || '#4CAF50'}};">
+          <!-- 卡片标签 -->
+          <view class="ct-card-tag" style="background: {{item.tag_color || '#4CAF50'}};" wx:if="{{item.tag}}">
+            {{item.tag}}
+          </view>
+
+          <!-- 卡片头部 -->
+          <view class="ct-card-header">
+            <view class="ct-card-icon-wrap" style="background: {{item.color || '#4CAF50'}}20;">
+              <text class="ct-card-icon">{{item.icon || '🌱'}}</text>
+            </view>
+            <view class="ct-card-title-wrap">
+              <text class="ct-card-title">{{item.title}}</text>
+              <text class="ct-card-subtitle">{{item.subtitle || ''}}</text>
+            </view>
+          </view>
+
+          <!-- 卡片描述 -->
+          <view class="ct-card-desc">{{item.description}}</view>
+
+          <!-- 卡片底部信息 -->
+          <view class="ct-card-footer">
+            <view class="ct-card-info">
+              <view class="ct-card-info-item">
+                <text class="ct-info-icon">⭐</text>
+                <text class="ct-info-value">{{item.reward}}</text>
+                <text class="ct-info-label">积分</text>
+              </view>
+              <view class="ct-card-info-item">
+                <text class="ct-info-icon">👥</text>
+                <text class="ct-info-value">{{item.current_participants || 0}}/{{item.max_participants || 100}}</text>
+                <text class="ct-info-label">参与</text>
+              </view>
+              <view wx:if="{{item.end_time}}" class="ct-card-info-item">
+                <text class="ct-info-icon">⏰</text>
+                <text class="ct-info-value ct-deadline">{{item.end_time}}</text>
+              </view>
+            </view>
+            <view class="ct-card-status">
+              <block wx:if="{{participationStatus[item.id] && participationStatus[item.id].participated}}">
+                <view class="ct-status-badge ct-status-{{participationStatus[item.id].status === 2 ? 'done' : (participationStatus[item.id].status === 1 ? 'pending' : 'joined')}}">
+                  {{participationStatus[item.id].statusText || '已参与'}}
+                </view>
+              </block>
+              <block wx:else>
+                <view class="ct-join-btn" style="background: {{item.color || '#4CAF50'}};">
+                  <text>参与任务</text>
+                </view>
+              </block>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 自定义指示器 -->
+    <view class="ct-indicators">
+      <view
+        wx:for="{{tasks}}"
+        wx:key="id"
+        class="ct-indicator {{currentSwiperIndex === index ? 'active' : ''}}"
+        style="{{currentSwiperIndex === index ? 'background:' + (item.color || '#4CAF50') : ''}}"
+        data-index="{{index}}"
+        bindtap="onIndicatorTap"
+      ></view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <empty-state wx:if="{{!loading && tasks.length === 0}}"
+    icon="🌱"
+    title="暂无公益任务"
+    desc="敬请期待更多公益活动上线"
+  ></empty-state>
+
+  <!-- 公益理念 -->
+  <view class="ct-philosophy" wx:if="{{!loading}}">
+    <view class="ct-philosophy-icon">✋</view>
+    <text class="ct-philosophy-text">公益有温度，行动有力量</text>
+    <text class="ct-philosophy-sub">记录公益足迹，收获积分与成就感</text>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="bottom-safe-area"></view>
+</scroll-view>
+
+<!-- 任务详情弹窗 -->
+<view class="ct-modal-overlay" wx:if="{{showTaskModal}}" bindtap="closeTaskModal">
+  <view class="ct-modal" catchtap="noop" style="border-top-color: {{currentTask.color || '#4CAF50'}};">
+    <view class="ct-modal-close" bindtap="closeTaskModal">✕</view>
+
+    <!-- 任务头部 -->
+    <view class="ct-modal-header">
+      <view class="ct-modal-icon-wrap" style="background: {{currentTask.color || '#4CAF50'}}15;">
+        <text class="ct-modal-icon">{{currentTask.icon || '🌱'}}</text>
+      </view>
+      <view class="ct-modal-title-wrap">
+        <text class="ct-modal-title">{{currentTask.title}}</text>
+        <text class="ct-modal-subtitle">{{currentTask.subtitle || ''}}</text>
+      </view>
+      <view class="ct-modal-tag" style="background: {{currentTask.tag_color || '#4CAF50'}};" wx:if="{{currentTask.tag}}">
+        {{currentTask.tag}}
+      </view>
+    </view>
+
+    <!-- 积分信息 -->
+    <view class="ct-modal-reward" style="background: linear-gradient(135deg, {{currentTask.color || '#4CAF50'}}10, {{currentTask.color || '#4CAF50'}}05);">
+      <text class="ct-reward-icon">⭐</text>
+      <view class="ct-reward-info">
+        <text class="ct-reward-value">+{{currentTask.reward}} 积分</text>
+        <text class="ct-reward-desc">{{currentTask.rewards_desc || '审核通过即可获得积分奖励'}}</text>
+      </view>
+    </view>
+
+    <!-- 任务描述 -->
+    <view class="ct-modal-section">
+      <text class="ct-section-title">📝 任务描述</text>
+      <text class="ct-modal-desc">{{currentTask.description}}</text>
+    </view>
+
+    <!-- 参与要求 -->
+    <view class="ct-modal-section" wx:if="{{currentTask.requirements}}">
+      <text class="ct-section-title">📋 参与要求</text>
+      <view class="ct-requirements">{{currentTask.requirements}}</view>
+    </view>
+
+    <!-- 截止时间 -->
+    <view class="ct-modal-section" wx:if="{{currentTask.end_time}}">
+      <text class="ct-section-title">⏰ 截止时间</text>
+      <text class="ct-modal-desc">{{currentTask.end_time}}</text>
+    </view>
+
+    <!-- 参与信息 -->
+    <view class="ct-modal-stats">
+      <view class="ct-stat-item">
+        <text class="ct-stat-value">{{currentTask.current_participants || 0}}</text>
+        <text class="ct-stat-label">当前参与</text>
+      </view>
+      <view class="ct-stat-divider"></view>
+      <view class="ct-stat-item">
+        <text class="ct-stat-value">{{currentTask.max_participants || 100}}</text>
+        <text class="ct-stat-label">参与上限</text>
+      </view>
+      <view class="ct-stat-divider"></view>
+      <view class="ct-stat-item">
+        <text class="ct-stat-value">{{currentTask.reward || 0}}</text>
+        <text class="ct-stat-label">积分奖励</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="ct-modal-actions">
+      <button class="ct-btn-cancel" bindtap="closeTaskModal">稍后再说</button>
+      <button class="ct-btn-confirm" style="background: {{currentTask.color || '#4CAF50'}};" bindtap="onParticipate">
+        参与任务
+      </button>
+    </view>
+  </view>
+</view>

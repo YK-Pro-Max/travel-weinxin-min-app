@@ -1,0 +1,392 @@
+/* pages/spot-message/spot-message.wxss 景点扫码留言 - 朋友圈风格 */
+.page {
+  min-height: 100vh;
+  background: #F5F6F7;
+  padding-bottom: 40rpx;
+}
+
+/* ==================== 景点头部 ==================== */
+.spot-header {
+  background: linear-gradient(135deg, #4CAF50 0%, #43A047 100%);
+  padding: 36rpx 32rpx 40rpx;
+  color: #fff;
+}
+
+.spot-name {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.spot-location {
+  font-size: 24rpx;
+  opacity: 0.9;
+  margin-top: 8rpx;
+}
+
+.spot-desc {
+  font-size: 26rpx;
+  opacity: 0.92;
+  margin-top: 14rpx;
+  line-height: 1.6;
+}
+
+.rank-chip {
+  display: inline-block;
+  margin-top: 18rpx;
+  padding: 8rpx 20rpx;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 28rpx;
+  font-size: 22rpx;
+}
+
+.spot-meta {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  opacity: 0.75;
+}
+
+/* ==================== 留言列表 ==================== */
+.post-list {
+  padding: 24rpx 24rpx 0;
+}
+
+.post-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: #E8F5E9;
+  flex-shrink: 0;
+}
+
+.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4CAF50;
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.post-user {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.nickname {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A237E;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+
+.delete-btn {
+  font-size: 24rpx;
+  color: #E53935;
+  padding: 8rpx 12rpx;
+}
+
+.post-content {
+  font-size: 30rpx;
+  color: #333;
+  line-height: 1.6;
+  margin-top: 18rpx;
+  word-break: break-all;
+}
+
+/* 图片九宫格 */
+.post-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 18rpx;
+}
+
+.post-images.grid .post-image {
+  width: calc((100% - 20rpx) / 3);
+  height: 210rpx;
+  border-radius: 10rpx;
+}
+
+.post-images.single .post-image {
+  width: 420rpx;
+  max-width: 100%;
+  height: 320rpx;
+  border-radius: 12rpx;
+}
+
+/* 操作行 */
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 48rpx;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #F0F0F0;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 26rpx;
+  color: #666;
+  padding: 4rpx 0;
+}
+
+.action-icon {
+  font-size: 32rpx;
+  color: #999;
+}
+
+.action.liked {
+  color: #E53935;
+}
+
+.action.liked .action-icon {
+  color: #E53935;
+}
+
+/* 评论预览 */
+.post-comments {
+  background: #F7F8FA;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-top: 16rpx;
+}
+
+.comment-item {
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.comment-user {
+  color: #1A237E;
+  font-weight: 500;
+}
+
+.comment-text {
+  color: #444;
+  word-break: break-all;
+}
+
+.load-status {
+  text-align: center;
+  color: #999;
+  font-size: 24rpx;
+  padding: 20rpx 0 30rpx;
+}
+
+/* ==================== 评论输入栏 ==================== */
+.comment-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+  transform: translateY(120%);
+  transition: transform 0.2s ease-out;
+  z-index: 50;
+}
+
+.comment-bar.show {
+  transform: translateY(0);
+}
+
+.comment-input {
+  flex: 1;
+  height: 68rpx;
+  background: #F5F6F7;
+  border-radius: 34rpx;
+  padding: 0 28rpx;
+  font-size: 28rpx;
+}
+
+.send-btn {
+  margin-left: 16rpx;
+  background: #4CAF50;
+  color: #fff;
+  font-size: 26rpx;
+  border-radius: 34rpx;
+  padding: 0 30rpx;
+  line-height: 2.3;
+}
+
+.send-btn[disabled] {
+  background: #C8E6C9;
+  color: #fff;
+}
+
+.comment-cancel {
+  margin-left: 16rpx;
+  color: #999;
+  font-size: 30rpx;
+  padding: 10rpx;
+}
+
+/* ==================== 悬浮发布按钮 ==================== */
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(60rpx + env(safe-area-inset-bottom));
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4CAF50 0%, #43A047 100%);
+  color: #fff;
+  font-size: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(76, 175, 80, 0.45);
+  z-index: 40;
+  transition: bottom 0.2s ease-out;
+}
+
+.fab-raised {
+  bottom: calc(160rpx + env(safe-area-inset-bottom));
+}
+
+/* ==================== 发布面板 ==================== */
+.publisher-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.publisher {
+  width: 100%;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.publisher-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.publisher-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #333;
+}
+
+.publisher-close {
+  color: #999;
+  font-size: 34rpx;
+  padding: 8rpx;
+}
+
+.publisher-textarea {
+  width: 100%;
+  height: 220rpx;
+  margin-top: 24rpx;
+  background: #F5F6F7;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 22rpx;
+  color: #BBB;
+  margin-top: 8rpx;
+}
+
+.image-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.image-item {
+  position: relative;
+  width: calc((100% - 28rpx) / 3);
+  height: 200rpx;
+}
+
+.image-item image {
+  width: 100%;
+  height: 100%;
+  border-radius: 12rpx;
+}
+
+.image-remove {
+  position: absolute;
+  top: -12rpx;
+  right: -12rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-add {
+  width: calc((100% - 28rpx) / 3);
+  height: 200rpx;
+  border: 2rpx dashed #CCC;
+  border-radius: 12rpx;
+  color: #BBB;
+  font-size: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.publish-btn {
+  margin-top: 32rpx;
+  background: #4CAF50;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 44rpx;
+}
+
+.publish-btn[disabled] {
+  background: #C8E6C9;
+  color: #fff;
+}
+
+.publish-tip {
+  text-align: center;
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 16rpx;
+}

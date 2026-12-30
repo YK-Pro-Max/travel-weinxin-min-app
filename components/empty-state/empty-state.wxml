@@ -1,0 +1,14 @@
+<view class="empty-state {{fullscreen ? 'fullscreen' : ''}}">
+  <view class="empty-icon-wrapper">
+    <text class="empty-icon">{{icon}}</text>
+  </view>
+  <text class="empty-title">{{title}}</text>
+  <text class="empty-desc" wx:if="{{desc}}">{{desc}}</text>
+  <button 
+    class="empty-btn" 
+    wx:if="{{buttonText}}" 
+    bindtap="handleButtonTap"
+  >
+    {{buttonText}}
+  </button>
+</view>

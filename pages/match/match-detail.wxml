@@ -1,0 +1,92 @@
+<!-- match-detail.wxml -->
+<view class="container" wx:if="{{!isLoading && match}}">
+  <!-- 头部返回按钮 -->
+  <view class="header">
+    <view class="back-button" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <view class="header-title">搭子详情</view>
+    <view class="header-right"></view>
+  </view>
+
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <image class="avatar" src="{{match.avatar}}" mode="aspectFill"></image>
+      <view class="user-details">
+        <view class="user-name-row">
+          <text class="user-name">{{match.name}}</text>
+          <text class="mbti-tag" wx:if="{{match.mbti}}">{{match.mbti}}</text>
+        </view>
+        <text class="destination">{{match.destination}}</text>
+        <text class="time">{{match.time}}</text>
+      </view>
+    </view>
+    
+    <!-- 匹配度 -->
+    <view class="match-score-container">
+      <text class="match-score-label">匹配度</text>
+      <text class="match-score-value">{{match.matchScore}}%</text>
+    </view>
+  </view>
+
+  <!-- 旅行标签 -->
+  <view class="section" wx:if="{{match.tags && match.tags.length > 0}}">
+    <view class="section-title">旅行标签</view>
+    <view class="tags-container">
+      <view class="tag" wx:for="{{match.tags}}" wx:key="index">
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 组队信息 -->
+  <view class="section" wx:if="{{match.isTeam}}">
+    <view class="section-title">组队信息</view>
+    <view class="info-item">
+      <text class="info-label">队伍规模</text>
+      <text class="info-value">{{match.currentMembers || 1}}/2人</text>
+    </view>
+    <view class="info-item" wx:if="{{match.plan}}">
+      <text class="info-label">旅行计划</text>
+      <text class="info-value multi-line">{{match.plan}}</text>
+    </view>
+    <view class="info-item" wx:if="{{match.requirements}}">
+      <text class="info-label">要求</text>
+      <text class="info-value multi-line">{{match.requirements}}</text>
+    </view>
+    <view class="info-item" wx:if="{{match.budget}}">
+      <text class="info-label">预算</text>
+      <text class="info-value">{{match.budget}}</text>
+    </view>
+  </view>
+
+  <!-- 个人介绍 -->
+  <view class="section" wx:if="{{match.description}}">
+    <view class="section-title">个人介绍</view>
+    <view class="description">
+      {{match.description}}
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="footer">
+    <button class="action-btn contact-btn" bindtap="onContactCreator">
+      <text class="btn-icon">💬</text>
+      <text class="btn-text">联系发起者</text>
+    </button>
+    <button class="action-btn join-btn" bindtap="onJoinTeam">
+      <text class="btn-icon">👥</text>
+      <text class="btn-text">{{match.isTeam ? '加入队伍' : '发起邀请'}}</text>
+    </button>
+    <button class="action-btn share-btn" bindtap="onShare" open-type="share">
+      <text class="btn-icon">↗️</text>
+      <text class="btn-text">分享</text>
+    </button>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-container" wx:else>
+  <text class="loading-text">加载中...</text>
+</view>

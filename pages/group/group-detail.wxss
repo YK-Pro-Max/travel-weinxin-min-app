@@ -1,0 +1,287 @@
+/* pages/group/group-detail.wxss */
+.container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+/* 顶部导航栏 */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 30rpx;
+  background-color: white;
+  border-bottom: 1rpx solid #e0e0e0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-icon {
+  font-size: 40rpx;
+  color: #333;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  flex: 1;
+  text-align: center;
+  margin: 0 60rpx;
+}
+
+/* 商品信息区域 */
+.goods-section {
+  background-color: white;
+  margin: 120rpx 20rpx 20rpx;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  display: flex;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.goods-image {
+  width: 160rpx;
+  height: 160rpx;
+  background-size: cover;
+  background-position: center;
+  border-radius: 10rpx;
+  margin-right: 20rpx;
+}
+
+.goods-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.goods-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+  line-height: 1.4;
+}
+
+.goods-desc {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 15rpx;
+  line-height: 1.4;
+}
+
+.goods-price {
+  display: flex;
+  align-items: baseline;
+}
+
+.group-price {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ff4444;
+  margin-right: 15rpx;
+}
+
+.original-price {
+  font-size: 28rpx;
+  color: #999;
+  text-decoration: line-through;
+}
+
+/* 拼团状态区域 */
+.group-status-section {
+  background-color: white;
+  margin: 20rpx;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.status-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.countdown {
+  display: flex;
+  align-items: center;
+}
+
+.countdown-label {
+  font-size: 28rpx;
+  color: #666;
+  margin-right: 10rpx;
+}
+
+.countdown-time {
+  font-size: 28rpx;
+  color: #ff4444;
+  font-weight: bold;
+}
+
+/* 团员列表 */
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background-color: #f9f9f9;
+  border-radius: 15rpx;
+}
+
+.member-item.leader {
+  background-color: #e8f5e8;
+  border: 1rpx solid #dcedc8;
+}
+
+.member-item.empty {
+  opacity: 0.6;
+}
+
+.member-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-right: 20rpx;
+}
+
+.member-avatar.empty {
+  background-color: #e0e0e0;
+  color: #999;
+  font-size: 40rpx;
+}
+
+.member-info {
+  flex: 1;
+}
+
+.member-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5rpx;
+}
+
+.member-role {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 底部操作栏 */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  border-top: 1rpx solid #e0e0e0;
+  box-shadow: 0 -5rpx 15rpx rgba(0, 0, 0, 0.05);
+}
+
+.group-price-info {
+  display: flex;
+  align-items: baseline;
+}
+
+.price-label {
+  font-size: 28rpx;
+  color: #666;
+  margin-right: 10rpx;
+}
+
+.price-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ff4444;
+}
+
+.operation-buttons {
+  display: flex;
+  gap: 20rpx;
+}
+
+.invite-btn {
+  width: 180rpx;
+  height: 80rpx;
+  background-color: white;
+  color: #4CAF50;
+  border: 2rpx solid #4CAF50;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.join-btn {
+  width: 240rpx;
+  height: 80rpx;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 15rpx rgba(76, 175, 80, 0.3);
+}
+
+.join-btn:disabled {
+  background-color: #cccccc;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.invite-btn::after,
+.join-btn::after {
+  border: none;
+  border-radius: 40rpx;
+}
+
+/* 按钮悬停效果 */
+.btn-hover {
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}

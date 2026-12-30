@@ -1,0 +1,24 @@
+<view class="loading-state {{fullscreen ? 'fullscreen' : ''}}" wx:if="{{type === 'spinner'}}">
+  <view class="spinner-wrapper">
+    <view class="spinner-dot"></view>
+    <view class="spinner-dot"></view>
+    <view class="spinner-dot"></view>
+  </view>
+  <text class="loading-text" wx:if="{{text}}">{{text}}</text>
+</view>
+
+<view class="loading-state {{fullscreen ? 'fullscreen' : ''}}" wx:elif="{{type === 'skeleton'}}">
+  <view class="skeleton-container">
+    <view class="skeleton-card" wx:for="{{skeletonCount}}" wx:key="*this">
+      <view class="skeleton-row">
+        <view class="skeleton-avatar"></view>
+        <view class="skeleton-content">
+          <view class="skeleton-line skeleton-line-1"></view>
+          <view class="skeleton-line skeleton-line-2"></view>
+        </view>
+      </view>
+      <view class="skeleton-line skeleton-line-3"></view>
+      <view class="skeleton-line skeleton-line-4"></view>
+    </view>
+  </view>
+</view>

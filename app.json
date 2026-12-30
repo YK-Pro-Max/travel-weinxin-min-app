@@ -1,0 +1,97 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/match/match",
+    "pages/match/mbti-test",
+    "pages/match/mbti-result",
+    "pages/match/create-team",
+    "pages/match/same-uni-team",
+    "pages/match/team-detail/team-detail",
+    "pages/match/match-detail",
+    "pages/ask/ask",
+    "pages/ask/guide/guide",
+    "pages/ask/plan/plan",
+    "pages/ask/plans/plans",
+    "pages/mall/mall",
+    "pages/mall/goods-detail",
+    "pages/mall/cart",
+    "pages/order/confirm",
+    "pages/address-edit/address-edit",
+    "pages/group/group-detail",
+    "pages/profile/profile",
+    "pages/search/search",
+    "pages/orders/orders",
+    "pages/university-cooperation/university-cooperation",
+    "pages/security-authentication/security-authentication",
+    "pages/real-name-auth/real-name-auth",
+    "pages/student-auth/student-auth",
+    "pages/points/points",
+    "pages/ugc-works/ugc-works",
+    "pages/spot-message/spot-message",
+    "pages/settings/settings",
+    "pages/customer-service/customer-service",
+    "pages/profile/personal-info/personal-info",
+    "pages/messages/messages",
+    "pages/messages/chat/chat",
+    "pages/content-detail/index",
+    "pages/publish/publish",
+    "pages/charity-tasks/index/index",
+    "pages/charity-tasks/task-detail/index",
+    "pages/charity-tasks/task-records/index",
+    "pages/audit/audit",
+    "pages/admin-login/admin-login"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#4CAF50",
+    "navigationBarTitleText": "智旅先锋",
+    "navigationBarTextStyle": "white",
+    "handleWebviewPreload": "auto"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#666",
+    "selectedColor": "#4CAF50",
+    "backgroundColor": "#fff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "发现"
+      },
+      {
+        "pagePath": "pages/match/match",
+        "text": "搭子"
+      },
+      {
+        "pagePath": "pages/mall/mall",
+        "text": "商城"
+      },
+      {
+        "pagePath": "pages/ask/ask",
+        "text": "先行"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取您的位置信息，以便推荐附近的搭子和行程"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseAddress",
+    "chooseLocation",
+    "getLocation"
+  ],
+  "__usePrivacyCheck__": false,
+  "usingComponents": {},
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "cloud": true
+}

@@ -1,0 +1,21 @@
+<view class="error-state {{fullscreen ? 'fullscreen' : ''}}">
+  <view class="error-icon-wrapper">
+    <text class="error-icon">{{icon}}</text>
+  </view>
+  <text class="error-title">{{title}}</text>
+  <text class="error-desc" wx:if="{{desc}}">{{desc}}</text>
+  <button 
+    class="error-btn primary" 
+    wx:if="{{primaryButtonText}}" 
+    bindtap="handlePrimaryTap"
+  >
+    {{primaryButtonText}}
+  </button>
+  <button 
+    class="error-btn secondary" 
+    wx:if="{{secondaryButtonText}}" 
+    bindtap="handleSecondaryTap"
+  >
+    {{secondaryButtonText}}
+  </button>
+</view>
